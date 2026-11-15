@@ -1,0 +1,28 @@
+# Rebuilds the site on Vercel on a schedule so Hobby Projects pick up the latest
+# repository metadata (language, stars, last update) from GitHub.
+#
+# Setup (one time):
+#   1. Vercel -> Project -> Settings -> Git -> Deploy Hooks -> create a hook for `main`.
+#   2. GitHub -> this repo -> Settings -> Secrets and variables -> Actions ->
+#      New repository secret named VERCEL_DEPLOY_HOOK with the hook URL.
+# Without the secret the job skips itself instead of failing.
+name: Redeploy for GitHub sync
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # every 6 hours (UTC)
+  workflow_dispatch:
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK secret is not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK"

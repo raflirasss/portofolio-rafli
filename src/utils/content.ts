@@ -128,10 +128,14 @@ export const projectUrl = (project: Project) => `/projects/${project.slug}/`;
 export const projectCategories = [...new Set(projects.map((project) => project.category))];
 
 export function getProjectNeighbours(slug: string) {
-  const index = projects.findIndex((project) => project.slug === slug);
+  const current = projects.find((project) => project.slug === slug);
+  const group = current?.isHobbyProject
+    ? projects.filter((project) => project.isHobbyProject)
+    : projects.filter((project) => !project.isHobbyProject);
+  const index = group.findIndex((project) => project.slug === slug);
   return {
-    previous: index > 0 ? projects[index - 1] : undefined,
-    next: projects[(index + 1) % projects.length],
+    previous: index > 0 ? group[index - 1] : undefined,
+    next: index >= 0 && group.length > 0 ? group[(index + 1) % group.length] : undefined,
   };
 }
 

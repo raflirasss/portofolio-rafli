@@ -53,8 +53,8 @@ Open http://localhost:4321.
 
 ## Before you publish — checklist
 
-Your CV, photos, the Dicoding certificate and the NAN Ocean screenshot are already in
-place. What's left is marked `TODO` in `src/data/portfolio.ts`:
+Your CV, photos, the certificate previews, project screenshots and live-site captures are
+already in place. What's left is marked `TODO` in `src/data/portfolio.ts`:
 
 - [ ] `socials`: your GitHub and LinkedIn URLs (empty links are hidden automatically)
 - [ ] `projects` → NAN Ocean Services: list the technologies you used (`tech: []` hides the list), plus year and role
@@ -309,8 +309,8 @@ accessibility. If you change the accent color, update `ACCENT` in
 2. Swap the import in `src/layouts/BaseLayout.astro`
 3. Update `--font-sans`, `--font-serif` or `--font-mono` in `src/styles/global.css`
 
-Current fonts: **Inter Tight** (sans), **Instrument Serif** (italic accents) and
-**JetBrains Mono** (labels).
+Current fonts: **Space Grotesk** (sans) and **JetBrains Mono** (labels). The site uses a
+Neo Brutalist visual system with thick borders, hard shadows and flat colour accents.
 
 **Theme behavior:** the first visit follows the system setting. The visitor's choice is
 saved in `localStorage` (`theme` key). The toggle uses a circular reveal where the browser
@@ -346,7 +346,7 @@ Images are never stretched. They're cropped with `object-fit: cover`.
 Displayed shapes: portrait **4:5** (About), project covers **16:11**,
 milestone photos **4:5**, certificate previews **A4 landscape**. Always write a meaningful
 `alt`. Without a photo or cover, the site shows a designed placeholder (monogram art or a
-generated gradient cover) instead of a stock image.
+generated solid-colour cover) instead of a stock image.
 
 (A plain string path to a file in `public/` also works, e.g. `src: '/my-image.jpg'`, but it
 skips optimization.)

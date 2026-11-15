@@ -68,17 +68,11 @@ export async function syncGithubProjects(projects: Project[]): Promise<Project[]
   );
   const bySlug = new Map(metadata);
 
+  // Only attach repository metadata. The hand-written `tech` list stays untouched,
+  // because GitHub reports a single primary language and would drop the rest.
   return projects.map((project) => {
     const repositoryMeta = bySlug.get(project.slug);
-    if (!repositoryMeta) return project;
-    const autoTech = [repositoryMeta.language, ...repositoryMeta.topics].filter(
-      (value): value is string => Boolean(value),
-    );
-    return {
-      ...project,
-      repositoryMeta,
-      tech: autoTech.length > 0 ? [...new Set(autoTech)] : project.tech,
-    };
+    return repositoryMeta ? { ...project, repositoryMeta } : project;
   });
 }
 
