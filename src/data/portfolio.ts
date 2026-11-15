@@ -45,7 +45,7 @@ export const portfolio: Portfolio = {
     whatsapp: '085163138747',
     whatsappCountryCode: '62',
     whatsappMessage: "Hi Rafli, I found your portfolio and I'd like to talk.",
-    availability: 'Open to opportunities', // TODO: confirm or remove
+    availability: 'Open to opportunities',
     photo: {
       src: profilePhoto,
       alt: 'Portrait of Teuku Muhammad Rafli Rashadifa',
