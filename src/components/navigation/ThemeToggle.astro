@@ -10,7 +10,7 @@ interface Props {
   type="button"
   data-theme-toggle
   class:list={[
-    'group relative inline-flex size-10 items-center justify-center overflow-hidden rounded-full text-ink transition-[background-color,scale] duration-300 ease-apple hover:bg-subtle active:scale-90',
+    'relative inline-flex size-9 items-center justify-center rounded-lg text-ink transition-[background-color,rotate] duration-300 ease-spring hover:rotate-12 hover:bg-[var(--pop-purple)] hover:text-black',
     Astro.props.class,
   ]}
   aria-label="Toggle dark mode"
@@ -18,14 +18,14 @@ interface Props {
 >
   <Sun
     size={18}
-    stroke-width={1.75}
-    class="absolute transition-[rotate,scale,opacity] duration-700 ease-spring dark:scale-50 dark:-rotate-90 dark:opacity-0"
+    stroke-width={2.5}
+    class="absolute transition-[rotate,opacity] duration-300 ease-spring dark:-rotate-90 dark:opacity-0"
     aria-hidden="true"
   />
   <Moon
     size={18}
-    stroke-width={1.75}
-    class="absolute scale-50 rotate-90 opacity-0 transition-[rotate,scale,opacity] duration-700 ease-spring dark:scale-100 dark:rotate-0 dark:opacity-100"
+    stroke-width={2.5}
+    class="absolute rotate-90 opacity-0 transition-[rotate,opacity] duration-300 ease-spring dark:rotate-0 dark:opacity-100"
     aria-hidden="true"
   />
 </button>

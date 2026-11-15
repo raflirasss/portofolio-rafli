@@ -17,6 +17,7 @@ import { isSectionEnabled } from '../utils/content';
   <About />
   {isSectionEnabled('skills') && <Skills />}
   {isSectionEnabled('projects') && <Projects />}
+  {isSectionEnabled('hobbyProjects') && <Projects category="Hobby Projects" sectionId="hobbyProjects" />}
   {isSectionEnabled('experience') && <Experience />}
   {isSectionEnabled('education') && <Education />}
   {isSectionEnabled('milestones') && <Milestones />}

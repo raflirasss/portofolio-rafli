@@ -18,6 +18,7 @@
  *  See README.md → "Customizing content" for step-by-step examples.
  */
 import type { Portfolio } from '../types/portfolio';
+import { syncGithubProjects } from '../utils/github';
 
 import profilePhoto from '../assets/profile/rafli-profile.png';
 import graduationPhoto from '../assets/achievements/graduation-2026.jpg';
@@ -27,6 +28,8 @@ import bkfShopeeStore from '../assets/projects/bkf-shopee-store.png';
 import arenesiaInstagramFeed from '../assets/projects/arenesia-instagram-feed.png';
 import arenesiaFacebookPage from '../assets/projects/arenesia-facebook-page.png';
 import arenesiaShopeeStore from '../assets/projects/arenesia-shopee-store.png';
+import portofolioJupenLive from '../assets/projects/live/portofolio-jupen.png';
+import nayaBirthdayLive from '../assets/projects/live/naya-birthday.png';
 import dicodingAwsPreview from '../assets/certificates/dicoding-aws-cloud-practitioner.png';
 import nfDigitalMarketingPreview from '../assets/certificates/nf-academy-digital-marketing.png';
 import nfDataSciencePreview from '../assets/certificates/nf-academy-codeless-data-science.png';
@@ -62,10 +65,10 @@ export const portfolio: Portfolio = {
   // ────────────────────────────────────────────────────────────────── Hero ──
   hero: {
     eyebrow: 'Portfolio',
-    headline: 'Building digital products — and the *stories* that help them grow.',
+    headline: 'Websites, shop pages and social content for *small brands*',
     intro:
       'Informatics Engineering graduate with hands-on experience in digital marketing, e-commerce, content creation and building websites for real businesses.',
-    primaryCta: { label: 'Explore My Work', href: '#projects' },
+    primaryCta: { label: 'See projects', href: '#projects' },
     secondaryCta: { label: 'Download CV' },
     disciplines: [
       'Web Development',
@@ -261,7 +264,8 @@ export const portfolio: Portfolio = {
         'Capstone research project using YOLO to detect and track human activity in an administrative area.',
       description:
         'An Informatics Engineering capstone / research project that applies YOLO-based computer vision to detect and track human activity within an administrative area.',
-      category: 'AI & Research',
+      category: 'Hobby Projects',
+      isHobbyProject: true,
       tags: ['Capstone', 'Computer Vision', 'Research'],
       tech: ['YOLO', 'Computer Vision', 'Object Tracking'], // TODO: add language/libraries
       status: 'Research', // TODO: confirm
@@ -345,6 +349,79 @@ export const portfolio: Portfolio = {
           alt: 'Arenesia Shopee store page with an "About the store" section, a product video and the brand description',
           caption: 'Shopee store — store profile and "About the store" section with a product video and brand story.',
         },
+      ],
+    },
+    {
+      slug: 'portofolio-jupen',
+      title: 'Portofolio Jupen — Interactive Storybook Portfolio',
+      summary: 'An illustrated storybook portfolio where visitors pull a book from a shelf, open it and turn its pages like a real paper portfolio.',
+      description: 'A playful portfolio experience built for a game designer and artist. The site replaces normal scrolling with a bookshelf, a physical-style book opening sequence and page turns, keeping the work itself at the centre of the interaction.',
+      category: 'Hobby Projects',
+      isHobbyProject: true,
+      tags: ['Interactive Portfolio', 'Storybook UI', 'Animation'],
+      tech: ['Astro', 'TypeScript', 'GSAP', 'Vanilla CSS', 'SVG'],
+      status: 'Live',
+      year: '2026',
+      role: 'Developer',
+      palette: ['#ff5ca8', '#b388ff'],
+      cover: {
+        src: portofolioJupenLive,
+        alt: 'Screenshot of Portofolio Jupen live website showing an interactive storybook portfolio interface',
+      },
+      links: {
+        live: 'https://portofolio-jupen.vercel.app/',
+        repo: 'https://github.com/raflirasss/portofolio-jupen',
+      },
+      details: [
+        { heading: 'Overview', body: 'An interactive, illustrated storybook portfolio for a game designer and artist. Cover image captured from the live site.' },
+        { heading: 'Interaction', body: ['Browse books on a hand-drawn shelf', 'Open a book and turn pages', 'Use keyboard arrows, page-edge clicks or swipes', 'Supports reduced motion and keyboard navigation'] },
+      ],
+    },
+    {
+      slug: 'auto-job-apply-using-ai',
+      title: 'AI Job Hunter — Automated Job Application Assistant',
+      summary: 'A local job-search assistant that finds vacancies, scores fit against a CV, creates tailored application documents and tracks applications.',
+      description: 'A Windows application designed to reduce repetitive job-search work while keeping applications grounded in the candidate profile. It can discover listings, score matches, generate CVs and cover letters, and apply by email or permitted employer forms.',
+      category: 'Hobby Projects',
+      isHobbyProject: true,
+      tags: ['AI Automation', 'Job Search', 'Full Stack'],
+      tech: ['Python', 'FastAPI', 'React', 'Playwright', 'Claude API', 'Docker'],
+      status: 'In progress',
+      year: '2026',
+      role: 'Builder',
+      palette: ['#3ddc84', '#4d7cff'],
+      links: {
+        repo: 'https://github.com/raflirasss/Auto-job-apply-using-ai',
+      },
+      details: [
+        { heading: 'Overview', body: 'A personal job-hunting assistant for discovering, evaluating and managing job applications.' },
+        { heading: 'Guardrails', body: ['Uses only information in the CV and profile', 'Stops when it cannot answer a question safely', 'Refuses duplicate and already-applied jobs', 'Supports assisted review before submission'] },
+      ],
+    },
+    {
+      slug: 'naya-birthday',
+      title: 'Birthday Quest — The Lost Birthday Wish',
+      summary: 'A small pastel pixel-art RPG made as a birthday surprise, with exploration, friendly NPCs, collectibles, puzzles and arcade mini games.',
+      description: 'A playable birthday experience where the player explores five connected areas, talks to NPCs, collects stars and memories, solves a puzzle and reaches a birthday cake with a personal letter.',
+      category: 'Hobby Projects',
+      isHobbyProject: true,
+      tags: ['Pixel Art RPG', 'Game', 'Interactive Story'],
+      tech: ['Astro', 'React', 'Phaser 3', 'Zustand', 'Howler.js', 'Tailwind CSS'],
+      status: 'Live',
+      year: '2026',
+      role: 'Developer',
+      palette: ['#4de1ff', '#ff8a3d'],
+      cover: {
+        src: nayaBirthdayLive,
+        alt: 'Screenshot of Birthday Quest live website showing its pastel pixel-art birthday game',
+      },
+      links: {
+        live: 'https://naya-birthday.vercel.app/',
+        repo: 'https://github.com/raflirasss/naya-birthday',
+      },
+      details: [
+        { heading: 'Gameplay', body: ['Live-site screenshot captured from naya-birthday.vercel.app.', 'Explore five connected areas', 'Talk to friendly NPCs', 'Collect magical stars and memories', 'Play two arcade mini games', 'Solve a puzzle and reach the birthday finale'] },
+        { heading: 'Controls', body: 'Desktop uses WASD or arrow keys, E or Space to interact, Shift to run and Esc for the menu. Touch devices use an on-screen joystick and action controls.' },
       ],
     },
   ],
@@ -503,6 +580,11 @@ export const portfolio: Portfolio = {
       title: 'Selected *work*.',
       intro: 'A mix of web, software, research and marketing projects. Open any card for the details.',
     },
+    hobbyProjects: {
+      label: 'Hobby Projects',
+      title: 'Things I built *for fun*.',
+      intro: 'Small experiments made to learn, play and solve problems outside client work.',
+    },
     experience: {
       label: 'Experience',
       title: 'Where I have been *working*.',
@@ -552,3 +634,6 @@ export const portfolio: Portfolio = {
     lang: 'en',
   },
 };
+
+// Refresh hobby-project repository metadata during build; editorial content stays local.
+portfolio.projects = await syncGithubProjects(portfolio.projects);

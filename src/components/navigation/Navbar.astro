@@ -20,7 +20,7 @@ const { personal, cv } = portfolio;
     <div class="pointer-events-auto flex items-center gap-3">
       <Logo />
       <span class="hidden flex-col leading-tight sm:flex xl:hidden 2xl:flex">
-        <span class="text-sm font-semibold tracking-tight">{personal.shortName}</span>
+        <span class="text-sm font-bold">{personal.shortName}</span>
         <span class="text-xs text-muted">{portfolio.hero.eyebrow}</span>
       </span>
     </div>
@@ -28,11 +28,11 @@ const { personal, cv } = portfolio;
     <!-- Desktop pill nav -->
     <nav
       aria-label="Primary"
-      class="nav-shell pointer-events-auto hidden rounded-full border border-line p-1 backdrop-blur-xl backdrop-saturate-150 lg:block"
+      class="nav-shell nb-box pointer-events-auto hidden rounded-xl p-1 lg:block"
     >
       <ul class="relative flex items-center" data-nav-list>
         <span
-          class="nav-indicator absolute top-0 left-0 h-full rounded-full bg-ink opacity-0 transition-[translate,width,opacity] duration-500 ease-apple"
+          class="nav-indicator absolute top-0 left-0 h-full rounded-lg border-2 border-black bg-[var(--pop-yellow)] opacity-0 transition-[translate,width,opacity] duration-300 ease-spring"
           data-nav-indicator
           aria-hidden="true"></span>
         {
@@ -41,7 +41,7 @@ const { personal, cv } = portfolio;
               <a
                 href={item.href}
                 data-nav-link={item.id}
-                class="relative z-10 block rounded-full px-3.5 py-2 text-[0.82rem] font-medium text-ink-soft transition-colors duration-300 hover:text-ink aria-[current=true]:text-bg xl:px-4"
+                class="relative z-10 block rounded-lg px-3 py-2 text-sm font-bold text-ink hover:underline hover:decoration-[3px] hover:underline-offset-4 aria-[current=true]:text-black"
               >
                 {item.label}
               </a>
@@ -52,15 +52,15 @@ const { personal, cv } = portfolio;
     </nav>
 
     <!-- Actions -->
-    <div class="nav-shell pointer-events-auto flex items-center gap-1 rounded-full border border-line p-1 backdrop-blur-xl backdrop-saturate-150">
+    <div class="nav-shell nb-box pointer-events-auto flex items-center gap-1 rounded-xl p-1">
       {
         cvAvailable && (
           <a
             href={cv.path}
             download={cv.downloadName}
-            class="hidden h-10 items-center gap-2 rounded-full px-4 text-[0.82rem] font-medium transition-colors duration-300 hover:bg-subtle md:inline-flex"
+            class="pop-green hidden h-9 items-center gap-2 rounded-lg border-2 border-black px-3 text-sm font-bold transition-transform duration-150 hover:-rotate-3 md:inline-flex"
           >
-            <Download size={15} stroke-width={1.75} aria-hidden="true" />
+            <Download size={16} stroke-width={2.5} aria-hidden="true" />
             CV
           </a>
         )
@@ -68,15 +68,15 @@ const { personal, cv } = portfolio;
       <ThemeToggle />
       <button
         type="button"
-        class="relative inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-subtle lg:hidden"
+        class="relative inline-flex size-9 items-center justify-center rounded-lg transition-colors hover:bg-subtle lg:hidden"
         aria-label="Open menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
         data-menu-toggle
       >
         <span class="menu-bars relative block h-3 w-4.5" aria-hidden="true">
-          <span class="absolute top-0 left-0 h-[1.5px] w-full rounded bg-current transition-[top,rotate] duration-500 ease-apple"></span>
-          <span class="absolute bottom-0 left-0 h-[1.5px] w-full rounded bg-current transition-[bottom,rotate] duration-500 ease-apple"></span>
+          <span class="absolute top-0 left-0 h-[3px] w-full bg-current transition-[top,rotate] duration-500 ease-apple"></span>
+          <span class="absolute bottom-0 left-0 h-[3px] w-full bg-current transition-[bottom,rotate] duration-500 ease-apple"></span>
         </span>
       </button>
     </div>
@@ -93,10 +93,8 @@ const { personal, cv } = portfolio;
     opacity: 1;
   }
   .nav-shell {
-    background-color: var(--glass);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.05) inset,
-      0 8px 32px -16px rgb(var(--shadow-color) / 0.3);
+    background-color: var(--bg-elevated);
+    box-shadow: 4px 4px 0 0 var(--shadow);
   }
   [aria-expanded='true'] .menu-bars > span:first-child {
     top: 50%;

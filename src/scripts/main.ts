@@ -219,22 +219,24 @@ function initReveal(signal: AbortSignal) {
   signal.addEventListener('abort', () => observer.disconnect());
 }
 
-/* ── Pointer effects: card spotlight ───────────────────────────────────── */
-function initPointerEffects(signal: AbortSignal) {
+/* ── Tilt: cards lean toward the cursor (fine pointers only) ───────────── */
+function initTilt(signal: AbortSignal) {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || reducedMotion()) return;
+  const MAX = 8; // degrees
 
-  for (const card of $$('[data-spotlight]')) {
-    card.addEventListener(
+  for (const el of $$('[data-tilt]')) {
+    el.addEventListener(
       'pointermove',
       (event) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+        const rect = el.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(900px) rotateX(${(-y * MAX).toFixed(2)}deg) rotateY(${(x * MAX).toFixed(2)}deg) translate(-3px, -3px)`;
       },
       { signal, passive: true },
     );
+    el.addEventListener('pointerleave', () => (el.style.transform = ''), { signal });
   }
-
 }
 
 /* ── Project filter ────────────────────────────────────────────────────── */
@@ -327,7 +329,7 @@ document.addEventListener('astro:page-load', () => {
   initHeader(signal);
   initMobileMenu(signal);
   initReveal(signal);
-  initPointerEffects(signal);
+  initTilt(signal);
   initProjectFilter(signal);
   initCopy(signal);
   initFooter(signal);

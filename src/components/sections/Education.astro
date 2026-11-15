@@ -1,4 +1,4 @@
----
+﻿---
 import { GraduationCap, MapPin } from '@lucide/astro';
 import { portfolio } from '../../data/portfolio';
 import { isPlaceholder } from '../../utils/content';
@@ -7,22 +7,22 @@ import SectionHeader from '../ui/SectionHeader.astro';
 const { education } = portfolio;
 ---
 
-<section id="education" aria-labelledby="education-title" class="relative py-24 md:py-36">
+<section id="education" aria-labelledby="education-title" class="relative py-24 md:py-32">
   <div class="container-page">
     <SectionHeader id="education" />
 
-    <ul class="border-t border-line">
+    <ul class="flex flex-col gap-6">
       {
         education.map((item, index) => (
-          <li class="group relative border-b border-line" data-reveal style={`--d:${index}`}>
-            <div class="edu-hover pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-subtle transition-transform duration-700 ease-apple group-hover:scale-y-100" aria-hidden="true" />
+          <li class="card-surface nb-press group relative overflow-hidden rounded-xl" data-reveal style={`--d:${index}`}>
+            <div class="edu-hover pointer-events-none absolute inset-0 bg-[var(--pop-yellow)] transition-opacity duration-150 opacity-0 group-hover:opacity-25" aria-hidden="true" />
             <div class="relative grid gap-6 py-10 md:grid-cols-12 md:gap-8 md:px-6 md:py-14">
               <div class="flex items-start gap-4 md:col-span-7">
-                <span class="mt-1 inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-bg transition-[rotate] duration-700 ease-spring group-hover:-rotate-8">
-                  <GraduationCap size={22} stroke-width={1.75} aria-hidden="true" />
+                <span class="mt-1 inline-flex size-10 shrink-0 items-center justify-center nb-box-sm pop-cyan rounded-lg">
+                  <GraduationCap size={18} stroke-width={1.5} aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 class:list={['text-[clamp(1.6rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-[-0.035em]', isPlaceholder(item.institution) && 'text-muted italic']}>
+                  <h3 class:list={['text-[clamp(1.5rem,2.8vw,2.25rem)] leading-tight font-bold tracking-[-0.02em]', isPlaceholder(item.institution) && 'text-muted']}>
                     {item.institution}
                   </h3>
                   <p class="mt-2 text-lg text-ink-soft">{item.degree}</p>
@@ -30,13 +30,13 @@ const { education } = portfolio;
               </div>
 
               <div class="md:col-span-5 md:text-right">
-                <p class:list={['font-mono text-sm tracking-[0.04em]', isPlaceholder(item.period) ? 'text-muted italic' : 'text-ink']}>
+                <p class:list={['font-mono text-sm tabular-nums', isPlaceholder(item.period) ? 'text-muted' : 'text-ink']}>
                   {item.period}
                 </p>
                 {item.gpa && (
-                  <p class="mt-3 inline-flex items-baseline gap-2 rounded-full border border-line-strong px-3 py-1 text-sm">
+                  <p class="mt-3 inline-flex items-baseline gap-2 nb-box-sm pop-green rounded-md px-2 py-1 text-sm font-bold">
                     <span class="eyebrow">GPA</span>
-                    <span class="font-medium">{item.gpa}</span>
+                    <span class="font-mono tabular-nums">{item.gpa}</span>
                   </p>
                 )}
                 {item.location && (

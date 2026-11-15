@@ -122,6 +122,18 @@ export interface ProjectLink {
   platform: SocialPlatform;
 }
 
+/** Build-time metadata fetched from a public GitHub repository. */
+export interface RepositoryMeta {
+  owner: string;
+  name: string;
+  description?: string;
+  language?: string;
+  stars: number;
+  forks: number;
+  updatedAt: string;
+  topics: string[];
+}
+
 export interface ProjectDetailBlock {
   heading: string;
   /** A paragraph, or a list of bullet points. */
@@ -156,11 +168,15 @@ export interface Project {
     /** Other places to see the work, e.g. Instagram, Facebook or a marketplace store. */
     more?: ProjectLink[];
   };
+  /** Automatically refreshed from links.repo during the production build. */
+  repositoryMeta?: RepositoryMeta;
   details?: ProjectDetailBlock[];
   /** Extra screenshots shown full-width on the project page. */
   gallery?: GalleryImage[];
   /** Featured projects take a full row on large screens. */
   featured?: boolean;
+  /** Hobby projects appear in separate section, not Selected Work. */
+  isHobbyProject?: boolean;
 }
 
 export type ExperienceType =
@@ -243,6 +259,7 @@ export interface SectionsContent {
   about: SectionCopy;
   skills: SectionCopy;
   projects: SectionCopy;
+  hobbyProjects: SectionCopy; 
   experience: SectionCopy;
   education: SectionCopy;
   milestones: SectionCopy;

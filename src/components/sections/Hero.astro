@@ -1,109 +1,119 @@
 ---
-import { ArrowDown, ArrowRight, Download } from '@lucide/astro';
+import { ArrowRight, Download, Sparkle } from '@lucide/astro';
 import { portfolio } from '../../data/portfolio';
-import { accent, cvAvailable } from '../../utils/content';
+import { accent, cvAvailable, projectUrl } from '../../utils/content';
 import Button from '../ui/Button.astro';
+import SmartImage from '../ui/SmartImage.astro';
 
-const { personal, hero, cv } = portfolio;
+const { personal, hero, cv, projects } = portfolio;
 
-// Split the name into two balanced display lines; the last word gets the serif accent.
-const words = personal.fullName.split(' ');
-const splitAt = Math.ceil(words.length / 2);
-const firstLine = words.slice(0, splitAt).join(' ');
-const secondWords = words.slice(splitAt);
-const lastWord = secondWords.pop();
-const secondLine = secondWords.join(' ');
+// Real screenshots from up to three projects that have a cover.
+const sheet = projects.filter((project) => project.cover).slice(0, 3);
+const shortTitle = (title: string) => title.split(' — ')[0];
+const sheetColors = ['pop-pink', 'pop-green', 'pop-cyan'];
+const marqueeColors = ['pop-yellow', 'pop-pink', 'pop-cyan', 'pop-green', 'pop-orange', 'pop-purple'];
 ---
 
-<section
-  id="top"
-  aria-label="Introduction"
-  class="relative isolate flex min-h-svh flex-col overflow-hidden pt-28 pb-10 md:pt-32"
->
-  <!-- Backdrop -->
-  <div class="hero-backdrop grain pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
-
-  <div class="container-page relative flex flex-1 flex-col">
-    <!-- Meta row -->
-    <div class="fade-up flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4" style="--d:0">
-      <p class="eyebrow">
-        <span class="text-ink">({hero.eyebrow})</span>
-        <span class="mx-2 text-line-strong">/</span>
-        {personal.role}
+<section id="top" aria-label="Introduction" class="relative pt-28 pb-16 md:pt-36 md:pb-24">
+  <div class="container-page grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
+    <!-- Text -->
+    <div class="relative min-w-0 lg:col-span-6">
+      <p class="fade-up nb-box-sm pop-yellow eyebrow mb-6 inline-flex -rotate-2 items-center gap-2 px-3 py-1.5" style="--d:0">
+        <span aria-hidden="true">👋</span> Hi, I'm {personal.shortName}
       </p>
+
+      <h1
+        class="display fade-up max-w-xl text-[clamp(2.5rem,5.6vw,4.75rem)]"
+        style="--d:1"
+        set:html={accent(hero.headline)}
+      />
+
+      <p class="fade-up mt-8 max-w-[36rem] text-lg leading-[1.6] font-medium text-ink-soft" style="--d:2">
+        {hero.intro}
+      </p>
+
+      <div class="fade-up mt-8 flex flex-wrap items-center gap-4" style="--d:3">
+        <Button href={hero.primaryCta.href} size="lg" class="w-full sm:w-auto">
+          {hero.primaryCta.label}
+          <ArrowRight size={18} stroke-width={2.5} aria-hidden="true" />
+        </Button>
+        {
+          cvAvailable && (
+            <Button href={cv.path} variant="secondary" size="lg" download={cv.downloadName} class="w-full sm:w-auto">
+              <Download size={18} stroke-width={2.5} aria-hidden="true" />
+              {hero.secondaryCta.label}
+            </Button>
+          )
+        }
+      </div>
+
       {
         personal.availability && (
-          <p class="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-soft">
-            <span class="size-1.5 animate-[pulse-dot_2.4s_ease-out_infinite] rounded-full bg-emerald-500 text-emerald-500" />
+          <p class="fade-up nb-box-sm pop-green mt-8 inline-flex items-center gap-2 px-3 py-1.5 text-sm font-bold" style="--d:4">
+            <span class="relative flex size-2.5" aria-hidden="true">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-black opacity-60" />
+              <span class="relative inline-flex size-2.5 rounded-full bg-black" />
+            </span>
             {personal.availability}
           </p>
         )
       }
     </div>
 
-    <div class="relative flex flex-1 items-center py-14 lg:py-10">
-      <div class="relative w-full">
-        <p
-          class="fade-up mb-6 max-w-xl text-[clamp(1.15rem,2.2vw,1.6rem)] leading-snug tracking-tight text-pretty text-ink-soft md:mb-8"
-          style="--d:1"
-          set:html={accent(hero.headline)}
-        />
-
-        <h1 class="display text-[clamp(2.9rem,11.5vw,5.5rem)] lg:text-[clamp(5.5rem,9.6vw,9.6rem)]">
-          <span class="sr-only">{personal.fullName}</span>
-          <span aria-hidden="true">
-            <span class="line-mask"><span style="--d:2">{firstLine}</span></span>
-            <span class="line-mask">
-              <span style="--d:3">
-                {secondLine}{' '}
-                <span class="accent-serif pr-[0.06em] text-accent">{lastWord}</span>
-              </span>
-            </span>
+    <!-- Project stack: each card tilts toward the cursor -->
+    {
+      sheet.length > 0 && (
+        <div class="fade-up relative min-w-0 lg:col-span-6" style="--d:2">
+          <span
+            class="sticker nb-box-sm pop-purple absolute -top-6 -left-2 z-10 hidden size-20 items-center justify-center rounded-full text-center text-[0.65rem] leading-tight font-bold uppercase md:flex"
+            aria-hidden="true"
+          >
+            Real<br />work
           </span>
-        </h1>
-      </div>
-    </div>
-
-    <!-- Intro + actions -->
-    <div class="grid gap-8 border-t border-line pt-6 md:grid-cols-12 md:items-end">
-      <p class="fade-up max-w-md text-pretty text-muted md:col-span-6 md:text-[1.05rem] lg:col-span-5" style="--d:4">
-        {hero.intro}
-      </p>
-      <div class="fade-up flex flex-wrap items-center gap-3 md:col-span-6 md:justify-end lg:col-span-7" style="--d:5">
-        <Button href={hero.primaryCta.href} size="lg" class="w-full sm:w-auto">
-          {hero.primaryCta.label}
-          <ArrowRight size={17} class="transition-transform duration-500 ease-apple group-hover/btn:translate-x-1" aria-hidden="true" />
-        </Button>
-        {
-          cvAvailable && (
-            <Button href={cv.path} variant="secondary" size="lg" download={cv.downloadName} class="w-full sm:w-auto">
-              <Download size={17} class="transition-transform duration-500 ease-spring group-hover/btn:translate-y-0.5" aria-hidden="true" />
-              {hero.secondaryCta.label}
-            </Button>
-          )
-        }
-        <a
-          href="#about"
-          class="ml-1 hidden size-13 items-center justify-center rounded-full border border-line text-muted transition-colors hover:text-ink lg:inline-flex"
-          aria-label="Scroll to About section"
-        >
-          <ArrowDown size={17} class="animate-bounce [animation-duration:2.4s]" aria-hidden="true" />
-        </a>
-      </div>
-    </div>
+          <ul class="sheet" aria-label="Recent work">
+            {sheet.map((project, index) => (
+              <li class={`sheet-item sheet-item-${index}`}>
+                <a
+                  href={projectUrl(project)}
+                  class:list={['nb-box block p-2', sheetColors[index]]}
+                  data-tilt
+                  data-astro-prefetch
+                >
+                  <span class="block overflow-hidden border-2 border-black bg-white">
+                    <SmartImage
+                      src={project.cover!.src}
+                      alt={project.cover!.alt}
+                      position={project.cover!.position}
+                      widths={[400, 640, 900]}
+                      sizes="(min-width: 1024px) 26vw, 60vw"
+                      priority={index === 0}
+                      class="aspect-[4/5] size-full object-cover"
+                    />
+                  </span>
+                  <span class="flex items-center justify-between gap-3 px-1 pt-2">
+                    <span class="truncate text-sm font-bold">{shortTitle(project.title)}</span>
+                    <ArrowRight size={16} stroke-width={2.5} class="shrink-0" aria-hidden="true" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
   </div>
 </section>
 
-<!-- Marquee of disciplines -->
-<div class="marquee relative overflow-hidden border-y border-line bg-elevated py-5" aria-hidden="true">
-  <div class="marquee-track flex w-max">
+<!-- Colour marquee of disciplines -->
+<div class="marquee relative -rotate-1 overflow-hidden border-y-[3px] border-black bg-black py-3 dark:border-white" aria-hidden="true">
+  <div class="marquee-track flex w-max gap-3">
     {
       [0, 1].map(() => (
-        <ul class="flex shrink-0 items-center">
+        <ul class="flex shrink-0 gap-3 pr-3">
           {[...hero.disciplines, ...hero.disciplines].map((discipline, index) => (
-            <li class="flex items-center gap-8 pr-8 text-[clamp(1.4rem,3vw,2.25rem)] font-medium tracking-[-0.03em] whitespace-nowrap">
-              <span class:list={[index % 2 === 1 && 'accent-serif text-muted']}>{discipline}</span>
-              <span class="size-2 rotate-45 bg-accent" />
+            <li class:list={['nb-box-sm flex items-center gap-2 px-4 py-1.5 text-lg font-bold whitespace-nowrap uppercase', marqueeColors[index % marqueeColors.length]]}>
+              <Sparkle size={16} stroke-width={2.5} />
+              {discipline}
             </li>
           ))}
         </ul>
@@ -113,35 +123,50 @@ const secondLine = secondWords.join(' ');
 </div>
 
 <style>
-  .hero-backdrop {
-    background:
-      radial-gradient(60% 50% at 85% 40%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%),
-      radial-gradient(40% 40% at 10% 90%, color-mix(in oklab, var(--warm) 9%, transparent), transparent 70%),
-      linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / calc(100% / var(--cols, 4)) 100%;
-    mask-image: linear-gradient(to bottom, black 55%, transparent);
+  .sticker {
+    animation: spin-slow 14s linear infinite;
   }
-  @media (min-width: 48rem) {
-    .hero-backdrop {
-      --cols: 8;
-    }
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(11rem, 1fr));
+    gap: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.5rem 0.75rem 1rem 0.25rem;
+  }
+  [data-tilt] {
+    transition:
+      transform 0.2s var(--ease-apple),
+      box-shadow 0.2s var(--ease-apple);
+  }
+  [data-tilt]:hover {
+    box-shadow: 10px 10px 0 0 var(--shadow);
   }
   @media (min-width: 64rem) {
-    .hero-backdrop {
-      --cols: 12;
+    .sheet {
+      position: relative;
+      display: block;
+      overflow: visible;
+      height: 34rem;
+      padding: 0;
+    }
+    .sheet-item {
+      position: absolute;
+      width: 50%;
+    }
+    .sheet-item-0 { top: 0; left: 0; rotate: -4deg; z-index: 1; }
+    .sheet-item-1 { top: 2rem; right: 0; rotate: 3deg; z-index: 2; }
+    .sheet-item-2 { bottom: -1rem; left: 25%; width: 46%; rotate: -1deg; z-index: 3; }
+    .sheet-item:hover,
+    .sheet-item:focus-within {
+      z-index: 4;
     }
   }
-  .marquee {
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  }
   .marquee-track {
-    animation: marquee 45s linear infinite;
+    animation: marquee 32s linear infinite;
   }
   .marquee:hover .marquee-track {
     animation-play-state: paused;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
-      animation: none;
-    }
-  }
 </style>
+

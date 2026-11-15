@@ -1,4 +1,4 @@
----
+﻿---
 import { portfolio } from '../../data/portfolio';
 import { accent, isPlaceholder } from '../../utils/content';
 import SectionHeader from '../ui/SectionHeader.astro';
@@ -13,14 +13,14 @@ const facts = [
 const monogram = personal.monogram.toUpperCase();
 ---
 
-<section id="about" aria-labelledby="about-title" class="py-24 md:py-36">
+<section id="about" aria-labelledby="about-title" class="py-24 md:py-32">
   <div class="container-page">
     <SectionHeader id="about" />
 
     <div class="grid gap-14 lg:grid-cols-12 lg:gap-10">
       <!-- Portrait / placeholder -->
       <div class="lg:col-span-4" data-reveal>
-        <figure class="portrait group relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-subtle lg:sticky lg:top-28">
+        <figure class="portrait group relative aspect-[4/5] overflow-hidden nb-box rounded-xl bg-subtle lg:sticky lg:top-28">
           {
             personal.photo ? (
               <SmartImage
@@ -28,17 +28,17 @@ const monogram = personal.monogram.toUpperCase();
                 alt={personal.photo.alt}
                 position={personal.photo.position}
                 widths={[400, 700, 1000]}
-                class="size-full object-cover transition-transform duration-[1.4s] ease-apple group-hover:scale-[1.03]"
+                class="size-full object-cover"
                 sizes="(min-width: 1024px) 33vw, 100vw"
               />
             ) : (
-              <div class="portrait-art grain absolute inset-0 flex items-end p-6" aria-hidden="true">
-                <span class="portrait-letters accent-serif absolute -top-[0.08em] -left-[0.04em] text-[11rem] leading-[0.8] text-bg/90 transition-transform duration-[1.4s] ease-apple group-hover:translate-x-2">
+              <div class="portrait-art absolute inset-0 flex items-end p-6" aria-hidden="true">
+                <span class="portrait-letters absolute top-6 left-6 text-[7rem] leading-[0.85] font-medium text-bg/90">
                   {monogram.slice(0, 2)}
                   <br />
                   {monogram.slice(2)}
                 </span>
-                <span class="relative font-mono text-[0.7rem] tracking-[0.1em] text-bg/80 uppercase">
+                <span class="relative font-mono text-xs text-bg/80">
                   {personal.fullName}
                 </span>
               </div>
@@ -49,7 +49,7 @@ const monogram = personal.monogram.toUpperCase();
 
       <div class="lg:col-span-8 lg:pl-8">
         <p
-          class="mb-12 text-[clamp(1.6rem,3.4vw,2.6rem)] leading-[1.15] font-medium tracking-[-0.03em] text-balance"
+          class="mb-12 text-[clamp(1.6rem,3vw,2.5rem)] leading-[1.15] font-bold tracking-[-0.02em] text-balance"
           data-reveal
           set:html={accent(about.statement)}
         />
@@ -57,28 +57,19 @@ const monogram = personal.monogram.toUpperCase();
         <div class="grid gap-10 md:grid-cols-2">
           {
             about.paragraphs.map((paragraph, index) => (
-              <p class="text-pretty text-ink-soft md:text-[1.05rem] md:leading-relaxed" data-reveal style={`--d:${index + 1}`}>
+              <p class="text-pretty font-medium text-ink-soft md:text-[1.05rem] md:leading-relaxed" data-reveal style={`--d:${index + 1}`}>
                 {paragraph}
               </p>
             ))
           }
         </div>
 
-        <dl class="mt-14 grid border-t border-line sm:grid-cols-2">
+        <dl class="card-surface mt-12 grid gap-x-10 rounded-xl px-6 py-3 sm:grid-cols-2">
           {
             facts.map((fact, index) => (
-              <div
-                class="group flex items-baseline justify-between gap-6 border-b border-line py-4 sm:odd:pr-6 sm:even:pl-6 sm:even:border-l"
-                data-reveal
-                style={`--d:${index}`}
-              >
-                <dt class="eyebrow shrink-0">{fact.label}</dt>
-                <dd
-                  class:list={[
-                    'text-right text-sm font-medium transition-colors group-hover:text-accent',
-                    isPlaceholder(fact.value) && 'text-muted italic',
-                  ]}
-                >
+              <div class="receipt-row" data-reveal style={`--d:${index}`}>
+                <dt>{fact.label}</dt>
+                <dd class:list={[isPlaceholder(fact.value) && 'text-muted']}>
                   {fact.value}
                 </dd>
               </div>
@@ -92,9 +83,6 @@ const monogram = personal.monogram.toUpperCase();
 
 <style>
   .portrait-art {
-    background:
-      radial-gradient(90% 70% at 100% 0%, color-mix(in oklab, var(--accent) 80%, white 0%), transparent 60%),
-      radial-gradient(80% 60% at 0% 100%, var(--warm), transparent 65%),
-      var(--ink);
+    background-color: var(--ink);
   }
 </style>

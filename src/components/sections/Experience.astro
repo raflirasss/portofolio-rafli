@@ -14,7 +14,7 @@ const linkedProjects = (slugs: string[] = []) =>
 const shortTitle = (title: string) => title.split(' — ')[0];
 ---
 
-<section id="experience" aria-labelledby="experience-title" class="relative py-24 md:py-36">
+<section id="experience" aria-labelledby="experience-title" class="relative py-24 md:py-32">
   <div class="container-page">
     <SectionHeader id="experience" />
 
@@ -23,21 +23,21 @@ const shortTitle = (title: string) => title.split(' — ')[0];
         experience.map((item, index) => (
           <li class="group relative grid gap-3 pb-12 pl-8 last:pb-0 md:grid-cols-12 md:gap-8 md:pl-0" data-reveal style={`--d:${index}`}>
             <div class="md:col-span-3 md:pt-1.5 md:pr-10 md:text-right">
-              <p class:list={['font-mono text-xs tracking-[0.06em] uppercase', isPlaceholder(item.period) ? 'text-muted italic' : 'text-ink-soft']}>
+              <p class:list={['font-mono text-xs tabular-nums', isPlaceholder(item.period) ? 'text-muted' : 'text-ink-soft']}>
                 {item.period}
               </p>
               {item.type && <p class="mt-1 text-xs text-muted">{item.type}</p>}
             </div>
 
             <span
-              class="absolute top-2 left-0 size-3 -translate-x-1/2 rounded-full border-2 border-bg bg-line-strong ring-1 ring-line-strong transition-[background-color,scale] duration-500 ease-spring group-hover:scale-125 group-hover:bg-accent md:left-[25%] md:-translate-x-1/2"
+              class="absolute top-2 left-0 size-3 -translate-x-1/2 rounded-full border-[3px] border-black bg-[var(--pop-pink)] dark:border-white md:left-[25%] md:-translate-x-1/2"
               aria-hidden="true"
             />
 
-            <div class="card-surface rounded-3xl p-6 transition-[border-color,translate] duration-500 ease-apple group-hover:translate-x-1 group-hover:border-line-strong md:col-span-9 md:ml-6 md:p-8">
+            <div class="card-surface nb-press rounded-xl p-6 md:col-span-9 md:ml-6 md:p-8">
               <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                 <div>
-                  <h3 class="text-xl font-semibold tracking-tight md:text-2xl">{item.role}</h3>
+                  <h3 class="text-xl font-bold tracking-[-0.01em] md:text-2xl">{item.role}</h3>
                   <p class="mt-1 text-ink-soft">
                     {item.url ? (
                       <a href={item.url} target="_blank" rel="noopener noreferrer" class="link-underline inline-flex items-center gap-1">
@@ -75,17 +75,17 @@ const shortTitle = (title: string) => title.split(' — ')[0];
               )}
 
               {linkedProjects(item.projects).length > 0 && (
-                <div class="mt-6 border-t border-line pt-5">
+                <div class="mt-6 border-t-[3px] border-dashed border-black pt-5 dark:border-white">
                   <p class="eyebrow mb-3">Work from this role</p>
                   <ul class="flex flex-wrap gap-2">
                     {linkedProjects(item.projects).map((project) => (
                       <li>
                         <a
                           href={projectUrl(project)}
-                          class="group/link inline-flex h-9 items-center gap-2 rounded-full border border-line-strong pr-3 pl-4 text-sm font-medium transition-colors hover:border-ink hover:bg-ink hover:text-bg"
+                          class="group/link inline-flex h-9 items-center gap-2 nb-box-sm nb-press pop-yellow rounded-lg pr-2 pl-3 text-sm font-bold"
                         >
                           {shortTitle(project.title)}
-                          <ArrowRight size={14} class="transition-transform duration-500 ease-apple group-hover/link:translate-x-0.5" aria-hidden="true" />
+                          <ArrowRight size={14} class="text-muted" aria-hidden="true" />
                         </a>
                       </li>
                     ))}
@@ -107,8 +107,8 @@ const shortTitle = (title: string) => title.split(' — ')[0];
     top: 0.5rem;
     bottom: 0;
     left: 0;
-    width: 1px;
-    background: linear-gradient(to bottom, var(--line-strong), var(--line) 85%, transparent);
+    width: 3px;
+    background: var(--border);
   }
   @media (min-width: 48rem) {
     .timeline::before {

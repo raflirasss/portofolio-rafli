@@ -15,6 +15,8 @@ interface Props {
 
 const { project, index, wide = !!project.featured } = Astro.props;
 const href = projectUrl(project);
+const colors = ['pop-yellow', 'pop-pink', 'pop-cyan', 'pop-green', 'pop-orange', 'pop-purple'];
+const color = colors[index % colors.length];
 ---
 
 <article
@@ -26,41 +28,51 @@ const href = projectUrl(project);
   style={`--d:${index % 2}`}
 >
   <div
-    class="card-surface relative flex h-full flex-col overflow-hidden rounded-[2rem] transition-[translate,box-shadow,border-color] duration-700 ease-apple group-hover:-translate-y-1.5 group-hover:border-line-strong group-hover:shadow-[0_40px_80px_-40px_rgb(var(--shadow-color)/0.45)]"
-    data-spotlight
+    class="card-surface nb-press relative flex h-full flex-col overflow-hidden rounded-xl"
+    data-tilt
   >
-    <div class="card-cover relative m-2 overflow-hidden rounded-[1.6rem]">
-      <ProjectCover project={project} index={index} class="aspect-[16/11] size-full" />
+    <div class:list={['card-cover relative overflow-hidden border-b-[3px] border-black p-3 dark:border-white', color]}>
+      <div class="overflow-hidden rounded-md border-[3px] border-black">
+        <ProjectCover project={project} index={index} class="aspect-[16/11] size-full" />
+      </div>
       <span
-        class="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full bg-bg/85 text-ink backdrop-blur transition-[rotate,scale,background-color] duration-700 ease-spring group-hover:scale-110 group-hover:rotate-45 group-hover:bg-ink group-hover:text-bg"
+        class="nb-box-sm nb-wiggle absolute top-5 right-5 inline-flex size-11 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 ease-spring group-hover:rotate-45"
         aria-hidden="true"
       >
-        <ArrowUpRight size={18} />
+        <ArrowUpRight size={20} stroke-width={2.5} />
       </span>
     </div>
 
-    <div class="card-body flex flex-1 flex-col p-6 pt-5 md:p-8 md:pt-6">
-      <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.7rem] tracking-[0.08em] text-muted uppercase">
-        <span>{String(index + 1).padStart(2, '0')}</span>
-        <span class="h-px w-5 bg-line-strong" aria-hidden="true"></span>
-        <span>{project.category}</span>
-        {project.year && <span>· {project.year}</span>}
+    <div class="card-body flex flex-1 flex-col p-6">
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <span class:list={['nb-box-sm eyebrow px-2 py-0.5 tabular-nums', color]}>{String(index + 1).padStart(2, '0')}</span>
+        <span class="nb-box-sm eyebrow bg-elevated px-2 py-0.5">{project.category}</span>
+        {project.year && <span class="eyebrow">{project.year}</span>}
         {
           project.status && (
-            <span class="ml-auto inline-flex items-center gap-1.5 normal-case tracking-normal">
-              <span class:list={['size-1.5 rounded-full', project.status === 'Completed' || project.status === 'Live' ? 'bg-emerald-500' : 'bg-warm']} />
+            <span class="nb-box-sm eyebrow pop-green ml-auto inline-flex items-center gap-1.5 px-2 py-0.5">
+              <span class="size-2 rounded-full bg-black" />
               {project.status}
             </span>
           )
         }
       </div>
 
-      <h3 class="mb-3 text-2xl font-semibold tracking-[-0.03em] text-balance md:text-[1.9rem] md:leading-tight">
+      <h3 class="mb-3 text-2xl font-bold tracking-[-0.02em] text-balance md:leading-tight">
         <a href={href} class="card-link outline-none" data-astro-prefetch>
           {project.title}
         </a>
       </h3>
-      <p class="mb-6 max-w-xl text-pretty text-muted">{project.summary}</p>
+      <p class="mb-4 max-w-xl text-pretty font-medium text-ink-soft">{project.summary}</p>
+      {
+        project.repositoryMeta && (
+          <p class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] font-bold uppercase">
+            <span>{project.repositoryMeta.language ?? 'Repository'}</span>
+            <span>★ {project.repositoryMeta.stars}</span>
+            <span>Updated {new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(new Date(project.repositoryMeta.updatedAt))}</span>
+          </p>
+        )
+      }
 
       <div class="mt-auto flex flex-wrap items-end justify-between gap-4">
         <ul class="flex flex-wrap gap-1.5" aria-label="Tags">
@@ -74,7 +86,7 @@ const href = projectUrl(project);
                   href={project.links.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-medium transition-colors hover:bg-ink hover:text-bg"
+                  class="nb-box-sm nb-press pop-yellow inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-bold"
                 >
                   Live <ArrowUpRight size={13} aria-hidden="true" />
                 </a>
@@ -84,7 +96,7 @@ const href = projectUrl(project);
                   href={project.links.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-colors hover:bg-ink hover:text-bg"
+                  class="nb-box-sm nb-press inline-flex size-9 items-center justify-center rounded-md bg-elevated hover:bg-[var(--pop-cyan)] hover:text-black"
                   aria-label={`${project.title} source code on GitHub`}
                 >
                   <BrandIcon platform="github" size={15} />
@@ -95,7 +107,7 @@ const href = projectUrl(project);
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-colors hover:bg-ink hover:text-bg"
+                  class="nb-box-sm nb-press inline-flex size-9 items-center justify-center rounded-md bg-elevated hover:bg-[var(--pop-cyan)] hover:text-black"
                   aria-label={`${project.title} on ${link.label}`}
                   title={link.label}
                 >
@@ -107,8 +119,6 @@ const href = projectUrl(project);
         }
       </div>
     </div>
-
-    <div class="spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true"></div>
   </div>
 </article>
 
@@ -118,15 +128,11 @@ const href = projectUrl(project);
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 2rem;
+    border-radius: 0.75rem;
   }
   .card-link:focus-visible::after {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
-  }
-  .spotlight {
-    background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.07), transparent 60%);
-    mix-blend-mode: plus-lighter;
   }
 
   @media (min-width: 64rem) {
@@ -147,10 +153,10 @@ const href = projectUrl(project);
     .project-card.is-featured .card-body {
       flex: 1;
       justify-content: center;
-      padding: 3rem;
+      padding: 2.5rem;
     }
     .project-card.is-featured h3 {
-      font-size: clamp(2.2rem, 3.4vw, 3.25rem);
+      font-size: clamp(1.75rem, 2.6vw, 2.5rem);
     }
   }
 </style>

@@ -15,6 +15,8 @@ interface Channel {
   href: string;
 }
 
+const channelColors = ['pop-yellow', 'pop-green', 'pop-cyan', 'pop-pink', 'pop-orange', 'pop-purple'];
+
 const channels: Channel[] = [
   { platform: 'email', label: 'Email', value: personal.email, href: mailtoLink() },
   { platform: 'whatsapp', label: 'WhatsApp', value: formatPhone(), href: whatsappLink() },
@@ -27,25 +29,22 @@ const channels: Channel[] = [
 ];
 ---
 
-<section id="contact" aria-labelledby="contact-title" class="relative isolate overflow-hidden py-24 md:py-40">
-  <div class="contact-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
-
+<section id="contact" aria-labelledby="contact-title" class="py-24 md:py-32">
   <div class="container-page">
-    <div class="mx-auto max-w-5xl text-center">
-      <p class="eyebrow mb-6 flex items-center justify-center gap-3" data-reveal>
-        <span class="text-accent">({sectionNumber('contact')})</span>
-        <span class="h-px w-8 bg-line-strong" aria-hidden="true"></span>
-        {copy.label}
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="mb-5 flex items-center justify-center gap-2" data-reveal>
+        <span class="nb-box-sm pop-pink eyebrow px-2 py-1 tabular-nums">{sectionNumber('contact')}</span>
+        <span class="nb-box-sm eyebrow bg-elevated px-2 py-1">{copy.label}</span>
       </p>
       <h2
         id="contact-title"
-        class="display text-[clamp(2.8rem,8.5vw,7.5rem)] text-balance"
+        class="display text-[clamp(2.5rem,6vw,5rem)] text-balance"
         data-reveal
         style="--d:1"
         set:html={accent(copy.title)}
       />
       {copy.intro && (
-        <p class="mx-auto mt-8 max-w-xl text-pretty text-muted md:text-lg" data-reveal style="--d:2">
+        <p class="mx-auto mt-8 max-w-xl text-pretty font-medium text-ink-soft md:text-lg" data-reveal style="--d:2">
           {copy.intro}
         </p>
       )}
@@ -54,22 +53,20 @@ const channels: Channel[] = [
       <div class="mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row" data-reveal style="--d:3">
         <a
           href={mailtoLink()}
-          class="group/cta inline-flex h-16 items-center gap-4 rounded-full bg-ink pr-2 pl-7 text-lg font-medium text-bg shadow-[0_24px_50px_-24px_rgb(var(--shadow-color)/0.7)] transition-[translate,box-shadow] duration-500 ease-apple hover:-translate-y-1 active:scale-[0.98]"
+          class="nb-box nb-press pop-pink inline-flex h-14 items-center gap-2 rounded-lg px-6 text-lg font-bold"
         >
           {copy.cta}
-          <span class="inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-ink transition-transform duration-700 ease-spring group-hover/cta:rotate-45">
-            <ArrowUpRight size={20} aria-hidden="true" />
-          </span>
+          <ArrowUpRight size={20} stroke-width={2.5} aria-hidden="true" />
         </a>
         <button
           type="button"
           data-copy={personal.email}
-          class="copy-btn group/copy inline-flex h-16 items-center gap-3 rounded-full border border-line-strong bg-elevated/70 px-6 font-mono text-sm backdrop-blur transition-[border-color,scale] duration-300 hover:border-ink active:scale-[0.98]"
+          class="copy-btn nb-box nb-press inline-flex h-14 items-center gap-2 rounded-lg bg-elevated px-5 font-mono text-sm font-bold hover:bg-[var(--pop-cyan)] hover:text-black data-[copied=true]:bg-[var(--pop-green)] data-[copied=true]:text-black"
           aria-label={`Copy email address ${personal.email}`}
         >
           <span class="relative inline-flex size-4">
             <Copy size={16} class="copy-icon absolute transition-[scale,opacity] duration-300" aria-hidden="true" />
-            <Check size={16} class="check-icon absolute text-emerald-500 transition-[scale,opacity] duration-300" aria-hidden="true" />
+            <Check size={16} class="check-icon absolute transition-[scale,opacity] duration-300 ease-spring" aria-hidden="true" />
           </span>
           <span data-copy-label>{personal.email}</span>
         </button>
@@ -77,25 +74,26 @@ const channels: Channel[] = [
     </div>
 
     <!-- Channels -->
-    <ul class="mx-auto mt-20 flex max-w-5xl flex-wrap justify-center gap-3">
+    <ul class="mx-auto mt-16 grid max-w-3xl gap-3 sm:grid-cols-2">
       {
         channels.map((channel, index) => (
-          <li class="w-full sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)]" data-reveal style={`--d:${index}`}>
+          <li data-reveal style={`--d:${index}`}>
             <a
               href={channel.href}
               {...(channel.platform !== 'email' && { target: '_blank', rel: 'noopener noreferrer' })}
-              class="card-surface group flex items-center gap-4 rounded-2xl p-4 pr-5 transition-[translate,border-color,background-color] duration-500 ease-apple hover:-translate-y-0.5 hover:border-line-strong"
+              class="card-surface nb-press group flex items-center gap-3 rounded-xl p-3 pr-4"
             >
-              <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-subtle transition-[background-color,color] duration-500 group-hover:bg-ink group-hover:text-bg">
-                <BrandIcon platform={channel.platform} size={20} />
+              <span class:list={['nb-box-sm inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 ease-spring group-hover:-rotate-12', channelColors[index % channelColors.length]]}>
+                <BrandIcon platform={channel.platform} size={18} />
               </span>
               <span class="min-w-0 flex-1 text-left">
-                <span class="block text-sm font-semibold">{channel.label}</span>
-                <span class="block truncate text-sm text-muted">{channel.value}</span>
+                <span class="block text-sm font-bold">{channel.label}</span>
+                <span class="block truncate font-mono text-xs text-muted">{channel.value}</span>
               </span>
               <ArrowUpRight
-                size={18}
-                class="shrink-0 text-muted transition-[translate,color] duration-500 ease-apple group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                size={16}
+                stroke-width={1.5}
+                class="shrink-0 transition-transform duration-300 ease-spring group-hover:rotate-45"
                 aria-hidden="true"
               />
             </a>
@@ -107,11 +105,6 @@ const channels: Channel[] = [
 </section>
 
 <style>
-  .contact-glow {
-    background:
-      radial-gradient(50% 45% at 50% 30%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 70%),
-      radial-gradient(30% 30% at 75% 70%, color-mix(in oklab, var(--warm) 8%, transparent), transparent 70%);
-  }
   .check-icon {
     opacity: 0;
     scale: 0.5;

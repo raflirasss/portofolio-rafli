@@ -1,10 +1,19 @@
----
+﻿---
 import { portfolio } from '../../data/portfolio';
-import { projectCategories } from '../../utils/content';
 import ProjectCard from '../cards/ProjectCard.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 
-const { projects } = portfolio;
+interface Props {
+  category?: string;
+  sectionId?: 'projects' | 'hobbyProjects';
+}
+
+const { category, sectionId = 'projects' } = Astro.props;
+const projects = category
+  ? portfolio.projects.filter((project) => project.category === category)
+  : portfolio.projects.filter((project) => !project.isHobbyProject);
+const projectCategoriesForView = [...new Set(projects.map((project) => project.category))];
+const showFilters = !category && projectCategoriesForView.length > 1;
 
 // Featured projects take a full row; the rest sit two per row. A card that would
 // end up alone in the last row also gets the full-row layout, so no half-empty rows.
@@ -21,7 +30,7 @@ for (const project of projects) {
 }
 if (openRow) wideSlugs.add(openRow);
 const filters = [{ value: 'all', label: 'All work', count: projects.length }].concat(
-  projectCategories.map((category) => ({
+  projectCategoriesForView.map((category) => ({
     value: category,
     label: category,
     count: projects.filter((project) => project.category === category).length,
@@ -29,14 +38,14 @@ const filters = [{ value: 'all', label: 'All work', count: projects.length }].co
 );
 ---
 
-<section id="projects" aria-labelledby="projects-title" class="relative py-24 md:py-36">
+<section id={sectionId} aria-labelledby={`${sectionId}-title`} class="relative py-24 md:py-32">
   <div class="container-page">
-    <SectionHeader id="projects" />
+    <SectionHeader id={sectionId} />
 
     {
-      projectCategories.length > 1 && (
+      showFilters && (
         <div
-          class="-mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+          class="-mx-5 mb-12 flex gap-3 overflow-x-auto px-5 pt-1 pb-3 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
           role="toolbar"
           aria-label="Filter projects by category"
           data-project-filter
@@ -47,21 +56,21 @@ const filters = [{ value: 'all', label: 'All work', count: projects.length }].co
               type="button"
               data-filter={filter.value}
               aria-pressed={index === 0 ? 'true' : 'false'}
-              class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-medium text-ink-soft transition-[background-color,color,border-color,scale] duration-300 ease-apple hover:border-ink hover:text-ink active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bg"
+              class="nb-box-sm nb-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-elevated px-4 text-sm font-bold text-ink hover:bg-[var(--pop-cyan)] hover:text-black aria-pressed:bg-[var(--pop-yellow)] aria-pressed:text-black"
             >
               {filter.label}
-              <span class="font-mono text-[0.68rem] opacity-60">{filter.count}</span>
+              <span class="inline-flex size-5 items-center justify-center rounded-full bg-black font-mono text-[0.65rem] text-white tabular-nums">{filter.count}</span>
             </button>
           ))}
         </div>
       )
     }
 
-    <div class="grid gap-5 md:grid-cols-2 md:gap-6">
+    <div class="grid gap-8 md:grid-cols-2">
       {projects.map((project, index) => (
         <ProjectCard project={project} index={index} wide={wideSlugs.has(project.slug)} />
       ))}
     </div>
-    <p class="py-16 text-center text-muted" data-project-empty hidden>No projects in this category yet.</p>
+    <p class="py-16 text-center font-bold" data-project-empty hidden>No projects in this category yet.</p>
   </div>
 </section>

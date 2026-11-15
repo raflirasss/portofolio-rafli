@@ -4,41 +4,56 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ────────────────────────────────────────────────────────────────────────────
-   Design tokens — change colors here (see README → "Colors, fonts & theme").
-   Light values first, dark overrides below. Tailwind classes such as
-   `bg-bg`, `text-ink`, `border-line`, `text-accent` map to these variables.
+   NEO BRUTALISM design tokens.
+   Thick borders, hard offset shadows (no blur), flat loud colours.
+   Text on any colour fill is always black (--on-pop) for contrast.
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
-  --bg: #f4f2ed;
-  --bg-elevated: #fbfaf7;
-  --bg-subtle: #eae7df;
-  --ink: #0e0e10;
-  --ink-soft: #34343a;
-  --muted: #5f5f67;
-  --line: rgb(14 14 16 / 0.1);
-  --line-strong: rgb(14 14 16 / 0.2);
-  --accent: #2f45f5;
-  --accent-ink: #ffffff;
-  --warm: #f0551f;
-  --glass: rgb(244 242 237 / 0.7);
-  --shadow-color: 30 25 15;
+  --bg: #fff8e7;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f3ead3;
+  --ink: #000000;
+  --ink-soft: #1f1f1f;
+  --muted: #4a4a4a;
+  --line: #000000;
+  --line-strong: #000000;
+  --border: #000000;
+  --shadow: #000000;
+  --on-pop: #000000;
+
+  /* Pop palette */
+  --pop-yellow: #ffd60a;
+  --pop-pink: #ff5ca8;
+  --pop-blue: #4d7cff;
+  --pop-green: #3ddc84;
+  --pop-orange: #ff8a3d;
+  --pop-purple: #b388ff;
+  --pop-cyan: #4de1ff;
+
+  --accent: #4d7cff;
+  --accent-ink: #000000;
+  --warm: #ff8a3d;
+  --glass: #fff8e7;
+  --shadow-color: 0 0 0;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #09090b;
-  --bg-elevated: #121215;
-  --bg-subtle: #1a1a1f;
-  --ink: #f1efea;
-  --ink-soft: #cfcdc6;
-  --muted: #9d9da6;
-  --line: rgb(241 239 234 / 0.09);
-  --line-strong: rgb(241 239 234 / 0.18);
-  --accent: #93a0ff;
-  --accent-ink: #09090b;
-  --warm: #ff8257;
-  --glass: rgb(9 9 11 / 0.65);
-  --shadow-color: 0 0 0;
+  --bg: #121212;
+  --bg-elevated: #1c1c1c;
+  --bg-subtle: #262626;
+  --ink: #ffffff;
+  --ink-soft: #e5e5e5;
+  --muted: #b5b5b5;
+  --line: #ffffff;
+  --line-strong: #ffffff;
+  --border: #ffffff;
+  --shadow: #ffffff;
+  --on-pop: #000000;
+  --accent: #6b93ff;
+  --accent-ink: #000000;
+  --glass: #121212;
+  --shadow-color: 255 255 255;
   color-scheme: dark;
 }
 
@@ -54,16 +69,24 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-warm: var(--warm);
+  --color-on-pop: var(--on-pop);
+  --color-yellow: var(--pop-yellow);
+  --color-pink: var(--pop-pink);
+  --color-blue: var(--pop-blue);
+  --color-green: var(--pop-green);
+  --color-orange: var(--pop-orange);
+  --color-purple: var(--pop-purple);
+  --color-cyan: var(--pop-cyan);
 }
 
 @theme {
   /* Fonts — swap families here and in src/layouts/BaseLayout.astro imports. */
-  --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Snappy ease for most UI, a little overshoot for playful pops. */
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --breakpoint-xs: 30rem;
 }
@@ -76,7 +99,6 @@
     scroll-padding-top: 6rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -88,18 +110,20 @@
 
   body {
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01', 'cv11';
     min-height: 100svh;
     overflow-x: clip;
+    /* Dotted paper grid, a classic neo-brutalist backdrop. */
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: var(--accent-ink);
+    background-color: var(--pop-yellow);
+    color: #000;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--pop-pink);
     outline-offset: 3px;
   }
 
@@ -122,126 +146,182 @@
     }
   }
 
-  .accent-serif {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+  /* Box: thick border + hard shadow. Use on cards, buttons, stickers. */
+  .nb-box {
+    border: 3px solid var(--border);
+    box-shadow: 5px 5px 0 0 var(--shadow);
+  }
+  .nb-box-sm {
+    border: 2px solid var(--border);
+    box-shadow: 3px 3px 0 0 var(--shadow);
   }
 
+  /* Pressable: lifts on hover, sinks into its shadow on press. */
+  .nb-press {
+    transition:
+      transform 0.15s var(--ease-apple),
+      box-shadow 0.15s var(--ease-apple),
+      background-color 0.15s var(--ease-apple);
+  }
+  .nb-press:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 0 var(--shadow);
+  }
+  .nb-press:active {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 0 var(--shadow);
+  }
+  .nb-box-sm.nb-press:hover {
+    box-shadow: 5px 5px 0 0 var(--shadow);
+  }
+  .nb-box-sm.nb-press:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--shadow);
+  }
+
+  /* Colour fills: text on them is always black. */
+  .pop-yellow { background-color: var(--pop-yellow); color: var(--on-pop); }
+  .pop-pink { background-color: var(--pop-pink); color: var(--on-pop); }
+  .pop-blue { background-color: var(--pop-blue); color: var(--on-pop); }
+  .pop-green { background-color: var(--pop-green); color: var(--on-pop); }
+  .pop-orange { background-color: var(--pop-orange); color: var(--on-pop); }
+  .pop-purple { background-color: var(--pop-purple); color: var(--on-pop); }
+  .pop-cyan { background-color: var(--pop-cyan); color: var(--on-pop); }
+
+  /* Highlighted word in big headlines: marker block behind the text. */
+  /* Inline (not inline-block) so trailing punctuation stays on the same line;
+     box-decoration-break keeps the box intact when the phrase wraps. */
+  .accent-serif {
+    display: inline;
+    padding: 0 0.15em;
+    background-color: var(--pop-yellow);
+    color: #000;
+    border: 3px solid var(--border);
+    box-shadow: 4px 4px 0 0 var(--shadow);
+    font-style: normal;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Small label: mono, uppercase, loud. */
   .eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--ink);
   }
 
   .display {
-    font-weight: 560;
-    letter-spacing: -0.045em;
-    line-height: 0.92;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    /* Room for the boxed highlight so it never covers the line above. */
+    line-height: 1.12;
   }
 
   .card-surface {
     background-color: var(--bg-elevated);
-    border: 1px solid var(--line);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.04) inset,
-      0 1px 2px rgb(var(--shadow-color) / 0.04);
+    border: 3px solid var(--border);
+    box-shadow: 6px 6px 0 0 var(--shadow);
   }
 
-  /* Animated underline for text links */
+  /* Data row: label, dashed leader, bold value. */
+  .receipt-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.625rem;
+  }
+  .receipt-row > dt {
+    flex-shrink: 0;
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+  .receipt-row::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 2px dashed var(--border);
+    transform: translateY(-0.25rem);
+  }
+  .receipt-row > dd {
+    order: 2;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Underline that floods with yellow on hover */
   .link-underline {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
-    background-position: 100% 100%;
+    background-image: linear-gradient(var(--pop-yellow), var(--pop-yellow));
+    background-size: 100% 0.2em;
+    background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.5s var(--ease-apple);
+    transition: background-size 0.25s var(--ease-apple);
   }
   .link-underline:hover,
   .link-underline:focus-visible {
-    background-size: 100% 1px;
-    background-position: 0% 100%;
+    background-size: 100% 100%;
+    color: #000;
   }
 
-  /* Subtle film grain, used on hero & generated covers */
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.08;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Wiggle on hover, for stickers and icons */
+  .nb-wiggle:hover {
+    animation: wiggle 0.5s var(--ease-apple);
   }
 }
 
+
 /* ── Motion ───────────────────────────────────────────────────────────── */
 
-/* Scroll reveal: only hidden when JS is running, so content is never lost. */
+/* Scroll reveal: pops up with a small overshoot. Hidden only when JS runs. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 32px, 0) rotate(-1deg);
   transition:
-    opacity 0.9s var(--ease-apple),
-    transform 1.1s var(--ease-apple);
-  transition-delay: calc(var(--d, 0) * 90ms);
+    opacity 0.5s var(--ease-apple),
+    transform 0.6s var(--ease-spring);
+  transition-delay: calc(min(var(--d, 0), 6) * 70ms);
 }
 .js [data-reveal].is-visible {
   opacity: 1;
   transform: none;
 }
 
-/* Hero line-by-line entrance */
-.line-mask {
-  display: block;
-  overflow: clip;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.line-mask > span {
-  display: block;
-  animation: line-up 1.2s var(--ease-apple) both;
-  animation-delay: calc(var(--d, 0) * 110ms + 150ms);
-}
 .fade-up {
-  animation: fade-up 1.1s var(--ease-apple) both;
-  animation-delay: calc(var(--d, 0) * 110ms + 150ms);
+  animation: pop-in 0.6s var(--ease-spring) both;
+  animation-delay: calc(var(--d, 0) * 80ms + 80ms);
 }
 
-@keyframes line-up {
-  from {
-    transform: translate3d(0, 105%, 0);
-  }
-}
-@keyframes fade-up {
+@keyframes pop-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 24px, 0) scale(0.96);
   }
 }
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -6deg; }
+  50% { rotate: 5deg; }
+  75% { rotate: -3deg; }
 }
 @keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+  to { transform: translate3d(-50%, 0, 0); }
 }
-@keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 45%, transparent);
-  }
-  60% {
-    box-shadow: 0 0 0 6px transparent;
-  }
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+@keyframes spin-slow {
+  to { rotate: 360deg; }
 }
 
-/* Theme switch: circular reveal (View Transitions) or a soft color fade. */
+/* Theme switch */
 html.theme-vt::view-transition-old(root),
 html.theme-vt::view-transition-new(root) {
   animation: none;
@@ -252,16 +332,15 @@ html.theme-fade *,
 html.theme-fade *::before,
 html.theme-fade *::after {
   transition:
-    background-color 0.45s var(--ease-apple),
-    border-color 0.45s var(--ease-apple),
-    color 0.45s var(--ease-apple),
-    fill 0.45s var(--ease-apple) !important;
+    background-color 0.3s var(--ease-apple),
+    border-color 0.3s var(--ease-apple),
+    color 0.3s var(--ease-apple),
+    fill 0.3s var(--ease-apple) !important;
 }
 
-/* Page transitions between home and project pages */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.45s;
+  animation-duration: 0.35s;
   animation-timing-function: var(--ease-apple);
 }
 
@@ -280,3 +359,4 @@ html.theme-fade *::after {
     transform: none;
   }
 }
+
