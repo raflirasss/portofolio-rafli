@@ -31,6 +31,7 @@ import arenesiaShopeeStore from '../assets/projects/arenesia-shopee-store.png';
 import portofolioJupenLive from '../assets/projects/live/portofolio-jupen.png';
 import nayaBirthdayLive from '../assets/projects/live/naya-birthday.png';
 import dicodingAwsPreview from '../assets/certificates/dicoding-aws-cloud-practitioner.png';
+import dicodingProjectManagementPreview from '../assets/certificates/dicoding-project-management.png';
 import nfDigitalMarketingPreview from '../assets/certificates/nf-academy-digital-marketing.png';
 import nfDataSciencePreview from '../assets/certificates/nf-academy-codeless-data-science.png';
 
@@ -504,6 +505,23 @@ export const portfolio: Portfolio = {
   // Add a certificate = add an object here. Empty array hides the section.
   // Most recent first.
   certificates: [
+    {
+      title: 'Belajar Dasar Manajemen Proyek',
+      issuer: 'Dicoding',
+      kind: 'Course completion certificate',
+      date: 'November 16, 2026',
+      validUntil: 'November 16, 2029',
+      credentialId: '6RPNORY35X2M',
+      credentialUrl: 'https://www.dicoding.com/certificates/6RPNORY35X2M',
+      description:
+        'Dicoding Academy class on project management fundamentals — the project manager role, project life cycle and methodologies, organizational structure and culture, and a final exam.',
+      image: {
+        src: dicodingProjectManagementPreview,
+        alt: 'Dicoding certificate of completion for Belajar Dasar Manajemen Proyek, awarded to Teuku Muhammad Rafli Rashadifa',
+      },
+      file: '/documents/certificates/dicoding-project-management.pdf',
+      tags: ['Project Management'],
+    },
     {
       title: 'Codeless Data Science',
       issuer: 'NF Academy',
