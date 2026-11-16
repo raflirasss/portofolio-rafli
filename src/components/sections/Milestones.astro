@@ -15,7 +15,10 @@ const { milestones } = portfolio;
         milestones.map((milestone, index) => (
           <li class="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
             <figure
-              class:list={['group relative lg:col-span-6', index % 2 === 1 && 'lg:order-2 lg:col-start-7']}
+              class:list={[
+                'group relative w-full max-w-[30rem] justify-self-center lg:col-span-6',
+                index % 2 === 1 && 'lg:order-2 lg:col-start-7',
+              ]}
               data-reveal
             >
               <div class="milestone-frame nb-box relative overflow-hidden rounded-2xl bg-subtle">
@@ -24,7 +27,7 @@ const { milestones } = portfolio;
                   alt={milestone.image.alt}
                   position={milestone.image.position}
                   widths={[480, 800, 1200]}
-                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  sizes="(min-width: 520px) 480px, 100vw"
                   class="aspect-[4/5] size-full object-cover"
                 />
                 <span class="absolute top-4 left-4 inline-flex items-center gap-2 nb-box-sm pop-yellow rounded-md px-2 py-1 font-mono text-xs font-bold">
