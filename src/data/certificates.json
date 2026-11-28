@@ -1,5 +1,25 @@
 [
   {
+    "id": "dicoding-pemrograman-c",
+    "title": "Memulai Pemrograman Dengan C",
+    "issuer": "Dicoding",
+    "kind": "Course completion certificate",
+    "date": "November 28, 2026",
+    "validUntil": "November 28, 2029",
+    "credentialId": "98XW8OK6WPM3",
+    "credentialUrl": "https://www.dicoding.com/certificates/98XW8OK6WPM3",
+    "description": "Dicoding Academy class on the basics of programming in C: variables and data types, constants, input and output, operators, conditionals, loops, arrays, and functions and procedures, with a final exam (15 hours).",
+    "image": {
+      "src": "/images/certificates/dicoding-pemrograman-c/preview.webp",
+      "alt": "Dicoding certificate of completion for Memulai Pemrograman Dengan C, awarded to Teuku Muhammad Rafli Rashadifa"
+    },
+    "file": "/documents/certificates/dicoding-pemrograman-c.pdf",
+    "tags": [
+      "C Programming",
+      "Programming Fundamentals"
+    ]
+  },
+  {
     "id": "dicoding-project-management",
     "title": "Belajar Dasar Manajemen Proyek",
     "issuer": "Dicoding",
