@@ -20,6 +20,7 @@
 import type { Portfolio } from '../types/portfolio';
 import { syncGithubProjects } from '../utils/github';
 import dashboardProjects from './projects.json';
+import { cv } from './cv';
 
 import profilePhoto from '../assets/profile/rafli-profile.png';
 import graduationPhoto from '../assets/achievements/graduation-2026.jpg';
@@ -49,12 +50,10 @@ export const portfolio: Portfolio = {
   },
 
   // ──────────────────────────────────────────────────────────────────── CV ──
-  // To update your CV, overwrite public/documents/cv.pdf with the new file.
-  // If the file is missing, every "Download CV" button hides itself.
-  cv: {
-    path: '/documents/cv.pdf',
-    downloadName: 'CV-Teuku-Muhammad-Rafli-Rashadifa.pdf',
-  },
+  // Upload a new PDF at /dashboard (or overwrite public/documents/cv.pdf).
+  // Path and download name live in src/data/cv.ts. If the file is missing,
+  // every "Download CV" button hides itself.
+  cv,
 
   // ────────────────────────────────────────────────────────────────── Hero ──
   hero: {

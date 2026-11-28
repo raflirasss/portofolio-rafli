@@ -14,10 +14,11 @@ import type { PendingFile } from './admin-project';
 const DATA_PATH = 'src/data/projects.json';
 
 export interface Change {
-  projects: Project[];
-  /** New images, paths relative to /public. */
+  /** The new projects.json content. Leave out to keep it unchanged (e.g. a CV upload). */
+  projects?: Project[];
+  /** New or replaced files (images, CV), paths relative to /public. */
   add: PendingFile[];
-  /** Images to remove, paths relative to /public. */
+  /** Files to remove, paths relative to /public. */
   remove: string[];
   message: string;
 }
@@ -63,7 +64,7 @@ function localStore(): Store {
       await writeFile(target, Buffer.from(file.base64, 'base64'));
     }
     // Write then rename, so the dev server never reads a half-written file.
-    await replaceFile(join(root, DATA_PATH), serialize(change.projects));
+    if (change.projects) await replaceFile(join(root, DATA_PATH), serialize(change.projects));
     for (const path of change.remove) {
       await unlink(join(root, publicPath(path))).catch(() => undefined);
     }
@@ -128,8 +129,10 @@ function githubStore(token: string, repo: string, branch: string): Store {
         const { sha } = await blob(file.base64, 'base64');
         tree.push({ path: publicPath(file.path), mode: '100644', type: 'blob', sha });
       }
-      const data = await blob(serialize(change.projects), 'utf-8');
-      tree.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: data.sha });
+      if (change.projects) {
+        const data = await blob(serialize(change.projects), 'utf-8');
+        tree.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: data.sha });
+      }
       if (change.remove.length > 0) {
         // Deleting a path that isn't in the repo fails the whole commit, so only
         // remove files that exist (older images may have no resized copies).

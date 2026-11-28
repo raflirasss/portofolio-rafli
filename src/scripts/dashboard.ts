@@ -14,6 +14,7 @@ interface PageData {
   manualProjects: { slug: string; title: string }[];
   maxGallery: number;
   hobbyCategory: string;
+  cvPath: string;
 }
 
 /** An image in the form: an existing path or a freshly compressed data URL. */
@@ -38,6 +39,10 @@ const PASSWORD_KEY = 'dashboard-password';
 /** In `npm run dev` Vite reloads the page when projects.json changes, so the result message survives via this key. */
 const PENDING_KEY = 'dashboard-pending';
 const MAX_PAYLOAD = 4_000_000; // Vercel functions accept ~4.5 MB per request
+const MAX_CV_BYTES = 3 * 1024 * 1024;
+
+const formatSize = (bytes: number) =>
+  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 const MAX_WIDTH = 1600;
 const MAX_HEIGHT = 6000;
 const CARD_COLORS = ['pop-yellow', 'pop-pink', 'pop-cyan', 'pop-green', 'pop-orange', 'pop-purple'];
@@ -194,8 +199,8 @@ export function initDashboard() {
 
   /* ── API ───────────────────────────────────────────────────────── */
 
-  async function request<T>(method: string, query = '', body?: unknown): Promise<T> {
-    const response = await fetch(API + query, {
+  async function request<T>(method: string, query = '', body?: unknown, endpoint = API): Promise<T> {
+    const response = await fetch(endpoint + query, {
       method,
       headers: { Authorization: `Bearer ${password}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
@@ -222,6 +227,7 @@ export function initDashboard() {
         : 'Simpan = tulis file di komputer ini (npm run dev).';
     badge.hidden = false;
     renderList();
+    refreshCv();
   }
 
   /* ── Views & routing ───────────────────────────────────────────── */
@@ -442,6 +448,81 @@ export function initDashboard() {
       ),
     );
   }
+
+  /* ── CV ────────────────────────────────────────────────────────── */
+
+  const cvFile = $<HTMLInputElement>('#cv-file');
+  const cvUpload = $<HTMLButtonElement>('#cv-upload');
+  const cvChosen = $('#cv-chosen');
+  let cvData: string | null = null;
+
+  /** Shows size and date of the CV the site currently serves. */
+  async function refreshCv() {
+    const current = $('#cv-current');
+    try {
+      const response = await fetch(`${data.cvPath}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const size = Number(response.headers.get('content-length') ?? 0);
+      const modified = response.headers.get('last-modified');
+      const date = modified
+        ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(modified))
+        : '';
+      current.textContent = `CV saat ini: ${size ? formatSize(size) : 'PDF'}${date ? ` · diperbarui ${date}` : ''}`;
+      $('#cv-open').hidden = false;
+    } catch {
+      current.textContent = 'Belum ada CV — tombol "Download CV" di situs sedang disembunyikan.';
+      $('#cv-open').hidden = true;
+    }
+  }
+
+  cvFile.addEventListener('change', () => {
+    const file = cvFile.files?.[0];
+    cvData = null;
+    cvUpload.disabled = true;
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+      cvChosen.textContent = 'Belum ada file dipilih';
+      return toast('error', 'File CV harus berupa PDF.');
+    }
+    if (file.size > MAX_CV_BYTES) {
+      cvChosen.textContent = 'Belum ada file dipilih';
+      return toast('error', `CV terlalu besar (${formatSize(file.size)}). Maksimal 3 MB — kompres PDF-nya dulu.`);
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Some systems report an empty MIME type; normalise the data URL prefix.
+      cvData = (reader.result as string).replace(/^data:[^;]*;base64,/, 'data:application/pdf;base64,');
+      cvChosen.textContent = `${file.name} (${formatSize(file.size)})`;
+      cvUpload.disabled = false;
+    };
+    reader.onerror = () => toast('error', 'File tidak bisa dibaca.');
+    reader.readAsDataURL(file);
+  });
+
+  cvUpload.addEventListener('click', async () => {
+    if (!cvData) return;
+    if (!confirm('Ganti CV di situs dengan file ini?')) return;
+    cvUpload.disabled = true;
+    cvUpload.textContent = 'Mengunggah…';
+    try {
+      const result = await request<{ mode: 'local' | 'github' }>('PUT', '', { file: cvData }, '/api/admin/cv');
+      cvData = null;
+      cvFile.value = '';
+      cvChosen.textContent = 'Belum ada file dipilih';
+      toast(
+        'success',
+        result.mode === 'github'
+          ? 'CV diganti! Situs dibangun ulang — tombol Download CV memakai file baru dalam ±1–3 menit.'
+          : 'CV diganti di file lokal.',
+      );
+      if (result.mode === 'local') refreshCv();
+    } catch (error) {
+      cvUpload.disabled = false;
+      toast('error', (error as Error).message);
+    } finally {
+      cvUpload.textContent = 'Ganti CV';
+    }
+  });
 
   /* ── Repeatable rows ───────────────────────────────────────────── */
 

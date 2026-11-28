@@ -8,46 +8,11 @@
  *   DELETE  → remove   ?slug=<slug>
  */
 import type { APIRoute } from 'astro';
-import { createHash, timingSafeEqual } from 'node:crypto';
-import { getSecret } from 'astro:env/server';
+import { handle, json } from '../../../utils/admin-api';
 import { filesOf, imagePaths, parseProject, ValidationError } from '../../../utils/admin-project';
-import { getStore, StoreError } from '../../../utils/admin-store';
+import { getStore } from '../../../utils/admin-store';
 
 export const prerender = false;
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
-  });
-
-const digest = (value: string) => createHash('sha256').update(value).digest();
-
-async function authorize(request: Request): Promise<Response | undefined> {
-  const password = getSecret('ADMIN_PASSWORD');
-  if (!password) return json({ error: 'ADMIN_PASSWORD belum diatur di server.' }, 503);
-  const header = request.headers.get('authorization') ?? '';
-  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!timingSafeEqual(digest(given), digest(password))) {
-    await new Promise((resolve) => setTimeout(resolve, 600)); // slow down guessing
-    return json({ error: 'Password salah.' }, 401);
-  }
-  return undefined;
-}
-
-async function handle(request: Request, run: () => Promise<Response>) {
-  const denied = await authorize(request);
-  if (denied) return denied;
-  try {
-    return await run();
-  } catch (error) {
-    if (error instanceof ValidationError) return json({ error: error.message }, 400);
-    if (error instanceof StoreError) return json({ error: error.message }, 502);
-    if (error instanceof SyntaxError) return json({ error: 'Data yang dikirim tidak valid.' }, 400);
-    console.error('[admin]', error);
-    return json({ error: 'Terjadi kesalahan di server.' }, 500);
-  }
-}
 
 export const GET: APIRoute = ({ request }) =>
   handle(request, async () => {
