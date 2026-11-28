@@ -3,12 +3,12 @@
  *
  *   npm run pdf
  *
- * Builds the site, serves it locally, opens /print/ in Chrome or Edge and saves
+ * Starts the dev server (the Vercel adapter has no `astro preview`), opens /print/ in Chrome or Edge and saves
  * export/Portfolio-<Name>.pdf. Set PDF_BROWSER to a browser executable to use a
  * different Chrome/Edge/Chromium install.
  */
 import { existsSync, mkdirSync } from 'node:fs';
-import { build, preview } from 'astro';
+import { dev } from 'astro';
 import puppeteer from 'puppeteer-core';
 
 const PORT = 4329;
@@ -32,8 +32,7 @@ if (!executablePath) {
   process.exit(1);
 }
 
-await build({ logLevel: 'warn' });
-const server = await preview({ server: { port: PORT }, logLevel: 'warn' });
+const server = await dev({ server: { port: PORT }, logLevel: 'warn' });
 const browser = await puppeteer.launch({ executablePath, headless: true });
 
 try {

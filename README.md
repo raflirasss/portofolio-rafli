@@ -57,8 +57,8 @@ Your CV, photos, the certificate previews, project screenshots and live-site cap
 already in place. What's left is marked `TODO` in `src/data/portfolio.ts`:
 
 - [ ] `socials`: your GitHub and LinkedIn URLs (empty links are hidden automatically)
-- [ ] `projects` → NAN Ocean Services: list the technologies you used (`tech: []` hides the list), plus year and role
-- [ ] `projects` → Human Activity Detection, BKF Cafe Supplies, Arenesia: confirm status, add tech, links and covers when ready
+- [ ] Projects (edit at `/dashboard`) → NAN Ocean Services: list the technologies you used (empty tech hides the list), plus year and role
+- [ ] Projects (edit at `/dashboard`) → Human Activity Detection, BKF Cafe Supplies, Arenesia: confirm status, add tech, links and covers when ready
 - [ ] `skills` → "Web & Software": add the languages and frameworks you use
 - [ ] `personal.availability`: confirm the "Open to opportunities" pill, or remove it
 - [ ] `seo.siteUrl` is `https://www.rafliras.site`. If the domain ever changes, update it there (it feeds canonical URLs, the sitemap, OG tags and the PDF).
@@ -80,7 +80,6 @@ already in place. What's left is marked `TODO` in `src/data/portfolio.ts`:
 │   ├── assets/                   ← images, optimized by Astro at build time
 │   │   ├── profile/rafli-profile.png
 │   │   ├── achievements/graduation-2026.jpg
-│   │   ├── projects/nan-ocean-homepage.png
 │   │   └── certificates/dicoding-aws-cloud-practitioner.png   ← preview of the PDF
 │   ├── components/
 │   │   ├── cards/                ← ProjectCard, SkillCard, CertificateCard
@@ -88,7 +87,8 @@ already in place. What's left is marked `TODO` in `src/data/portfolio.ts`:
 │   │   ├── navigation/           ← Navbar, MobileMenu, ThemeToggle
 │   │   ├── sections/             ← Hero, About, Skills, Projects, Experience, Education, Milestones, Certificates, Contact
 │   │   └── ui/                   ← Button, Tag, Icon, BrandIcon, Logo, ProjectCover, SmartImage…
-│   ├── data/portfolio.ts         ← ★ ALL CONTENT ★
+│   ├── data/portfolio.ts         ← ★ ALL CONTENT ★ (except projects)
+│   ├── data/projects.json        ← projects, edited from /dashboard
 │   ├── layouts/BaseLayout.astro  ← fonts, global CSS, nav, footer
 │   ├── pages/
 │   │   ├── index.astro           ← one-page portfolio
@@ -141,38 +141,20 @@ personal: {
 The hero copy is under `hero`, the About text under `about`, and the section headings
 under `sections`.
 
-### 2. Add a new project
+### 2. Add or edit a project — `/dashboard`
 
-Add an object to the `projects` array. Cards, filter chips and the detail page at
-`/projects/<slug>/` are all generated from it.
+Projects live in `src/data/projects.json` and are managed from the admin page at
+`/dashboard` (log in with `ADMIN_PASSWORD`). The form follows the `Project` type: title,
+slug, category, summary, description, status, tags, tech, cover, palette, links, detail
+blocks, gallery, featured and hobby flags. Images are compressed to WebP in the browser
+and stored in `public/images/projects/<slug>/`.
 
-```ts
-{
-  slug: 'my-new-project',              // unique, URL-safe
-  title: 'My New Project',
-  summary: 'One or two sentences for the card.',
-  description: 'Longer intro for the project page (optional).',
-  category: 'Web & Software',          // new categories create new filter chips
-  tags: ['Web App', 'Dashboard'],
-  tech: ['Astro', 'TypeScript', 'Supabase'],
-  status: 'Completed',                 // 'Completed' | 'In progress' | 'Planning' | 'Ongoing' | 'Research'
-  year: '2026',
-  role: 'Frontend developer',
-  palette: ['#6366f1', '#0f172a'],     // colors for the generated cover
-  cover: { src: myCover, alt: 'Dashboard screenshot' }, // optional real image
-  links: {
-    live: 'https://example.com',
-    repo: 'https://github.com/you/repo',
-  },
-  details: [
-    { heading: 'Problem', body: 'A paragraph…' },
-    { heading: 'What I built', body: ['A bullet', 'Another bullet'] },
-  ],
-  featured: true,                      // optional — takes a full row on desktop
-},
-```
+- **Local** (`npm run dev`): saving writes the JSON and images straight to disk.
+- **Production**: saving makes one commit to GitHub, and Vercel redeploys in ~1–3 minutes.
+  Set `ADMIN_PASSWORD` and `GITHUB_TOKEN` (fine-grained, *Contents: Read and write*) in
+  Vercel → Settings → Environment Variables. See `.env.example`.
 
-The order of the array is the order on the site. To remove a project, delete its object.
+The order in `projects.json` is the order on the site; new projects are added at the end.
 
 ### 3. Add a new certificate
 
@@ -326,18 +308,19 @@ are never sent to visitors, so you can keep high-quality originals there.
 | --------------------- | ------------------------------------------------------ |
 | Profile portrait      | `src/assets/profile/rafli-profile.png`                 |
 | Graduation photo      | `src/assets/achievements/graduation-2026.jpg`          |
-| NAN Ocean screenshot  | `src/assets/projects/nan-ocean-homepage.png`           |
 | Dicoding preview      | `src/assets/certificates/dicoding-aws-cloud-practitioner.png` |
 
 **Replace a photo:** overwrite the file and keep the same name. Nothing else changes.
 
-**Add a new image** (for example a project cover):
+**Add a new image** (for example a certificate preview):
 
 ```ts
-import myProjectCover from '../assets/projects/my-project.jpg';
+import myCertificate from '../assets/certificates/my-certificate.png';
 // …
-{ slug: 'my-project', cover: { src: myProjectCover, alt: 'Describe the screenshot' }, … }
+{ title: 'My certificate', image: { src: myCertificate, alt: 'Describe the image' }, … }
 ```
+
+Project images are uploaded from `/dashboard` instead.
 
 **Crop control:** `position` sets which part of the image stays in frame when it's cropped
 (CSS `object-position`), for example `position: '50% 30%'` keeps a face near the top in view.

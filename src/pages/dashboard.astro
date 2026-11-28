@@ -1,0 +1,806 @@
+---
+/**
+ * /dashboard — admin page for adding and editing portfolio projects.
+ *
+ * The page itself is static. It talks to /api/admin/projects, which checks the
+ * password (ADMIN_PASSWORD) and saves to src/data/projects.json — on disk in
+ * `npm run dev`, or as a GitHub commit in production (Vercel then redeploys).
+ */
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { portfolio } from '../data/portfolio';
+import dashboardProjects from '../data/projects.json';
+import { HOBBY_CATEGORY, MAX_GALLERY } from '../utils/admin-project';
+
+const dashboardSlugs = new Set((dashboardProjects as { slug: string }[]).map((project) => project.slug));
+const manualProjects = portfolio.projects
+  .filter((project) => !dashboardSlugs.has(project.slug))
+  .map(({ slug, title }) => ({ slug, title }));
+const categories = [...new Set(portfolio.projects.map((project) => project.category))].filter(
+  (category) => category !== HOBBY_CATEGORY,
+);
+const pageData = JSON.stringify({ manualProjects, maxGallery: MAX_GALLERY, hobbyCategory: HOBBY_CATEGORY }).replace(
+  /</g,
+  '\\u003c',
+);
+
+const statuses = ['Live', 'Completed', 'In progress', 'Planning', 'Ongoing', 'Research'];
+const positions = [
+  ['50% 50%', 'Tengah'],
+  ['50% 0%', 'Atas'],
+  ['50% 100%', 'Bawah'],
+  ['0% 50%', 'Kiri'],
+  ['100% 50%', 'Kanan'],
+];
+const platforms = ['website', 'instagram', 'facebook', 'tiktok', 'youtube', 'shop', 'github', 'linkedin', 'x', 'dribbble', 'whatsapp', 'email'];
+const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Dashboard — {portfolio.personal.shortName}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        let theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (_) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body class="db bg-bg text-ink">
+    <script type="application/json" id="dashboard-data" set:html={pageData} />
+    <datalist id="category-options">
+      {categories.map((category) => <option value={category} />)}
+    </datalist>
+    <template id="platform-options">
+      {platforms.map((platform) => <option value={platform}>{platform}</option>)}
+    </template>
+
+    <header class="db-header">
+      <div class="container-page flex items-center justify-between gap-3 py-3">
+        <a href="/" class="db-btn db-btn-sm pop-yellow">← Situs</a>
+        <div class="flex items-center gap-2">
+          <span class="db-badge" id="mode-label" hidden></span>
+          <button type="button" id="theme-toggle" class="db-btn db-btn-sm db-btn-plain" aria-label="Ganti tema terang/gelap">◐</button>
+          <button type="button" id="logout" class="db-btn db-btn-sm db-btn-plain" hidden>Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container-page pt-8 pb-32">
+      <!-- ── Login ─────────────────────────────────────────────── -->
+      <section id="login-view" class="mx-auto max-w-md py-10">
+        <p class="eyebrow mb-4">Admin</p>
+        <h1 class="display mb-8 text-[clamp(2rem,6vw,3rem)]">Masuk ke <span class="accent-serif">dashboard</span></h1>
+        <form id="login-form" class="db-panel flex flex-col gap-4">
+          <label>
+            <span class="db-label">Password admin</span>
+            <input id="password" type="password" class="db-input" autocomplete="current-password" required />
+          </label>
+          <p id="login-error" class="db-alert db-alert-error" hidden></p>
+          <button type="submit" class="db-btn pop-yellow">Masuk</button>
+        </form>
+      </section>
+
+      <!-- ── Project list ──────────────────────────────────────── -->
+      <section id="list-view" hidden>
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow mb-3"><span id="project-count">0</span> proyek</p>
+            <h1 class="display text-[clamp(2rem,5vw,3.25rem)]">Kelola <span class="accent-serif">proyek</span></h1>
+          </div>
+          <button type="button" id="new-project" class="db-btn pop-green">+ Proyek baru</button>
+        </div>
+
+        <div class="mb-6 flex flex-wrap items-center gap-3">
+          <input type="search" id="search" class="db-input max-w-xs" placeholder="Cari judul atau kategori…" />
+          <div class="flex flex-wrap gap-2" id="filters"></div>
+        </div>
+
+        <ul id="project-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"></ul>
+        <p id="empty-state" class="db-panel text-center" hidden>Belum ada proyek. Klik <b>+ Proyek baru</b> untuk mulai.</p>
+
+        {
+          manualProjects.length > 0 && (
+            <details class="db-panel mt-10">
+              <summary class="cursor-pointer font-bold">Proyek di portfolio.ts ({manualProjects.length})</summary>
+              <p class="db-hint">Ditulis manual di kode, tidak bisa diedit dari sini.</p>
+              <ul class="mt-2 flex flex-col gap-1 text-sm">
+                {manualProjects.map((project) => <li>{project.title}</li>)}
+              </ul>
+            </details>
+          )
+        }
+      </section>
+
+      <!-- ── Project form ──────────────────────────────────────── -->
+      <section id="form-view" hidden>
+        <button type="button" class="db-back mb-6" data-back>← Kembali ke daftar</button>
+        <h1 class="display mb-8 text-[clamp(1.75rem,4vw,2.75rem)]" id="form-title">Proyek baru</h1>
+
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]">
+          <form id="project-form" class="flex min-w-0 flex-col gap-8" novalidate>
+            <!-- 1 -->
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-yellow">1 · Info utama</legend>
+              <div class="db-grid">
+                <label class="db-span">
+                  <span class="db-label">Judul <i>*</i></span>
+                  <input name="title" class="db-input" maxlength="160" placeholder="Nama Brand — Website Company Profile" />
+                </label>
+                <label>
+                  <span class="db-label">Slug URL <i>*</i></span>
+                  <input name="slug" class="db-input font-mono" maxlength="80" placeholder="nama-brand" />
+                  <span class="db-hint">/projects/<b data-slug-preview>…</b></span>
+                </label>
+                <label>
+                  <span class="db-label">Kategori <i>*</i></span>
+                  <input name="category" class="db-input" list="category-options" maxlength="60" placeholder="Web Development" />
+                  <span class="db-hint">Pilih yang ada atau ketik kategori baru.</span>
+                </label>
+                <label class="db-span">
+                  <span class="db-label">Ringkasan <i>*</i> <small>untuk kartu</small></span>
+                  <textarea name="summary" class="db-input" rows="2" maxlength="400" data-autogrow></textarea>
+                  <span class="db-hint db-counter" data-counter="summary"></span>
+                </label>
+                <label class="db-span">
+                  <span class="db-label">Deskripsi <small>halaman proyek, opsional</small></span>
+                  <textarea name="description" class="db-input" rows="3" maxlength="4000" data-autogrow></textarea>
+                </label>
+                <div class="db-span flex flex-wrap gap-x-8 gap-y-3">
+                  <label class="db-check"><input type="checkbox" name="featured" /><span>Featured <small>(kartu lebar penuh)</small></span></label>
+                  <label class="db-check"><input type="checkbox" name="isHobbyProject" /><span>Hobby project</span></label>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- 2 -->
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-pink">2 · Detail</legend>
+              <div class="db-grid">
+                <label>
+                  <span class="db-label">Status</span>
+                  <select name="status" class="db-input">
+                    <option value="">— Tidak ditampilkan —</option>
+                    {statuses.map((status) => <option value={status}>{status}</option>)}
+                  </select>
+                </label>
+                <label>
+                  <span class="db-label">Tahun</span>
+                  <input name="year" class="db-input" maxlength="40" placeholder="2026" />
+                </label>
+                <label>
+                  <span class="db-label">Peran</span>
+                  <input name="role" class="db-input" maxlength="80" placeholder="Web developer" />
+                </label>
+                <label>
+                  <span class="db-label">Perusahaan / klien</span>
+                  <input name="company" class="db-input" maxlength="80" />
+                </label>
+                <label class="db-span">
+                  <span class="db-label">Tags <small>pisahkan dengan koma</small></span>
+                  <input name="tags" class="db-input" placeholder="Company Profile, SEO" />
+                  <span class="db-chips" data-chips="tags"></span>
+                </label>
+                <label class="db-span">
+                  <span class="db-label">Tech / tools <small>pisahkan dengan koma</small></span>
+                  <input name="tech" class="db-input" placeholder="Astro, Tailwind CSS" />
+                  <span class="db-chips" data-chips="tech"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- 3 -->
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-cyan">3 · Cover & warna</legend>
+              <div class="db-grid">
+                <div class="db-span grid gap-5 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                  <div class="db-thumb db-thumb-lg" data-cover-thumb></div>
+                  <div class="flex flex-col gap-4">
+                    <div class="flex flex-wrap gap-2">
+                      <label class="db-btn db-btn-sm pop-cyan cursor-pointer">
+                        <span data-cover-pick>Pilih gambar</span>
+                        <input type="file" accept={imageTypes} data-cover-file class="sr-only" />
+                      </label>
+                      <button type="button" class="db-btn db-btn-sm db-btn-plain" data-cover-remove hidden>Hapus cover</button>
+                    </div>
+                    <span class="db-hint mt-0">Dikompres otomatis ke WebP. Tanpa cover, kartu memakai gradasi dua warna di bawah.</span>
+                    <label>
+                      <span class="db-label">Alt text cover <i data-cover-required hidden>*</i></span>
+                      <input name="coverAlt" class="db-input" maxlength="300" placeholder="Halaman utama website …" />
+                    </label>
+                    <label>
+                      <span class="db-label">Fokus crop</span>
+                      <select name="coverPosition" class="db-input">
+                        {positions.map(([value, label]) => <option value={value}>{label}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <span class="db-label">Warna 1</span>
+                  <div class="db-color">
+                    <input type="color" name="color1" value="#ffd60a" aria-label="Warna 1" />
+                    <input type="text" class="db-input font-mono" data-hex="color1" maxlength="7" value="#ffd60a" aria-label="Kode warna 1" />
+                  </div>
+                </div>
+                <div>
+                  <span class="db-label">Warna 2</span>
+                  <div class="db-color">
+                    <input type="color" name="color2" value="#4d7cff" aria-label="Warna 2" />
+                    <input type="text" class="db-input font-mono" data-hex="color2" maxlength="7" value="#4d7cff" aria-label="Kode warna 2" />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- 4 -->
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-green">4 · Link</legend>
+              <div class="db-grid">
+                <label>
+                  <span class="db-label">Link live</span>
+                  <input name="live" type="url" class="db-input" placeholder="https://…" />
+                </label>
+                <label>
+                  <span class="db-label">Repository GitHub</span>
+                  <input name="repo" type="url" class="db-input" placeholder="https://github.com/…" />
+                </label>
+              </div>
+              <p class="db-label mt-6">Link lain</p>
+              <div class="flex flex-col gap-3" data-list="links"></div>
+              <button type="button" class="db-add mt-3" data-add="links">+ Tambah link (Instagram, Shopee, …)</button>
+            </fieldset>
+
+            <!-- 5 -->
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-orange">5 · Isi halaman proyek</legend>
+              <p class="db-hint mt-0 mb-4">Blok seperti "Overview", "Goals", "What I built". Tampil berurutan di halaman proyek.</p>
+              <div class="flex flex-col gap-4" data-list="details"></div>
+              <button type="button" class="db-add mt-3" data-add="details">+ Tambah blok</button>
+            </fieldset>
+
+            <!-- 6 -->
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-purple">6 · Galeri</legend>
+              <p class="db-hint mt-0 mb-4">Maksimal {MAX_GALLERY} gambar, tampil penuh di halaman proyek.</p>
+              <div class="flex flex-col gap-4" data-list="gallery"></div>
+              <button type="button" class="db-add mt-3" data-add="gallery">+ Tambah gambar</button>
+            </fieldset>
+          </form>
+
+          <!-- Preview -->
+          <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <p class="eyebrow mb-3">Preview kartu</p>
+            <article class="card-surface overflow-hidden rounded-xl">
+              <div class="pop-yellow border-b-[3px] border-black p-3 dark:border-white">
+                <div class="relative aspect-[16/11] overflow-hidden rounded-md border-[3px] border-black" data-preview-cover></div>
+              </div>
+              <div class="p-5">
+                <div class="mb-3 flex flex-wrap items-center gap-2" data-preview-meta></div>
+                <h3 class="mb-2 text-xl font-bold tracking-[-0.02em] text-balance" data-preview-title></h3>
+                <p class="mb-3 line-clamp-4 text-sm font-medium text-ink-soft" data-preview-summary></p>
+                <ul class="flex flex-wrap gap-1.5" data-preview-tags></ul>
+              </div>
+            </article>
+          </aside>
+        </div>
+
+        <!-- Sticky save bar -->
+        <div class="db-savebar">
+          <div class="container-page flex flex-wrap items-center gap-3 py-3">
+            <button type="submit" form="project-form" class="db-btn pop-yellow" id="submit-button">Simpan proyek</button>
+            <button type="button" class="db-btn db-btn-plain" data-back>Batal</button>
+            <span class="db-dirty" id="dirty-label" hidden>● Ada perubahan belum disimpan</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="db-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <style is:global>
+      .db {
+        --db-danger: #ff5c5c;
+      }
+      .db-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg);
+        border-bottom: 3px solid var(--border);
+      }
+      .db-panel {
+        min-width: 0;
+        border: 3px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--bg-elevated);
+        box-shadow: 6px 6px 0 0 var(--shadow);
+        padding: 1.5rem 1.25rem;
+      }
+      fieldset.db-panel {
+        padding-top: 1.25rem;
+      }
+      @media (min-width: 48rem) {
+        .db-panel {
+          padding: 1.75rem;
+        }
+      }
+      .db-legend {
+        border: 2px solid var(--border);
+        border-radius: 0.4rem;
+        padding: 0.2rem 0.6rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .db-grid {
+        display: grid;
+        gap: 1.25rem;
+      }
+      @media (min-width: 48rem) {
+        .db-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .db-span {
+          grid-column: 1 / -1;
+        }
+      }
+      .db-grid > label,
+      .db-grid > div {
+        min-width: 0;
+      }
+      .db-label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .db-label i {
+        color: var(--pop-pink);
+        font-style: normal;
+      }
+      .db-label small,
+      .db-check small {
+        margin-left: 0.25rem;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        color: var(--muted);
+      }
+      .db-hint {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .db-counter {
+        text-align: right;
+      }
+      .db-input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border: 2px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 0.6rem 0.75rem;
+        font: inherit;
+        line-height: 1.45;
+        transition: box-shadow 0.15s;
+      }
+      .db-input::placeholder {
+        color: var(--muted);
+        opacity: 0.7;
+      }
+      .db-input:focus {
+        outline: none;
+        box-shadow: 4px 4px 0 0 var(--pop-blue);
+      }
+      .db-input:read-only:not(select),
+      .db-input:disabled {
+        background: var(--bg-subtle);
+        color: var(--muted);
+        cursor: not-allowed;
+      }
+      .db-input.is-invalid {
+        border-color: var(--db-danger);
+        box-shadow: 4px 4px 0 0 var(--db-danger);
+      }
+      textarea.db-input {
+        resize: vertical;
+        min-height: 3rem;
+      }
+      select.db-input {
+        appearance: none;
+        padding-right: 2.25rem;
+        background-image:
+          linear-gradient(45deg, transparent 50%, currentColor 50%),
+          linear-gradient(135deg, currentColor 50%, transparent 50%);
+        background-position:
+          calc(100% - 1.1rem) 52%,
+          calc(100% - 0.75rem) 52%;
+        background-size: 0.35rem 0.35rem;
+        background-repeat: no-repeat;
+        cursor: pointer;
+      }
+      .db-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .db-check input {
+        appearance: none;
+        flex-shrink: 0;
+        width: 1.35rem;
+        height: 1.35rem;
+        border: 2px solid var(--border);
+        border-radius: 0.3rem;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .db-check input:checked {
+        background: var(--pop-green);
+      }
+      .db-check input:checked::after {
+        content: '';
+        width: 0.4rem;
+        height: 0.7rem;
+        border: solid #000;
+        border-width: 0 3px 3px 0;
+        transform: translateY(-1px) rotate(45deg);
+      }
+      .db-check input:focus-visible {
+        box-shadow: 3px 3px 0 0 var(--pop-blue);
+        outline: none;
+      }
+      .db-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        border: 3px solid var(--border);
+        border-radius: 0.6rem;
+        box-shadow: 4px 4px 0 0 var(--shadow);
+        padding: 0.6rem 1.15rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .db-btn:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 0 var(--shadow);
+      }
+      .db-btn:active {
+        transform: translate(4px, 4px);
+        box-shadow: none;
+      }
+      .db-btn:focus-visible,
+      .db-btn:focus-within {
+        outline: 3px solid var(--pop-blue);
+        outline-offset: 2px;
+      }
+      .db-btn:disabled {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+      .db-btn-sm {
+        border-width: 2px;
+        box-shadow: 3px 3px 0 0 var(--shadow);
+        padding: 0.4rem 0.8rem;
+        font-size: 0.875rem;
+      }
+      .db-btn-sm:hover {
+        box-shadow: 5px 5px 0 0 var(--shadow);
+      }
+      .db-btn-plain {
+        background: var(--bg-elevated);
+        color: var(--ink);
+      }
+      .db-btn-danger {
+        background: var(--db-danger);
+        color: #000;
+      }
+      .db-badge {
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        padding: 0.2rem 0.65rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: var(--bg-elevated);
+      }
+      .db-back {
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .db-add {
+        width: 100%;
+        border: 2px dashed var(--border);
+        border-radius: 0.6rem;
+        padding: 0.75rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        transition: background-color 0.15s;
+      }
+      .db-add:hover {
+        background: var(--bg-subtle);
+        border-style: solid;
+      }
+      .db-add:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .db-item {
+        border: 2px solid var(--border);
+        border-radius: 0.6rem;
+        background: var(--bg);
+        padding: 0.9rem 1rem 1rem;
+      }
+      .db-item-head {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.75rem;
+      }
+      .db-item-head b {
+        margin-right: auto;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+      }
+      .db-icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border: 2px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--bg-elevated);
+        font-weight: 700;
+        line-height: 1;
+      }
+      .db-icon-btn:hover {
+        background: var(--pop-yellow);
+        color: #000;
+      }
+      .db-icon-btn.is-danger:hover {
+        background: var(--db-danger);
+      }
+      .db-icon-btn:disabled {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .db-item-grid {
+        display: grid;
+        gap: 0.85rem;
+      }
+      @media (min-width: 40rem) {
+        .db-item-grid.is-link {
+          grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1.6fr);
+        }
+        .db-item-grid.is-detail {
+          grid-template-columns: minmax(0, 1fr) 11rem;
+        }
+        .db-item-grid.is-gallery {
+          grid-template-columns: 11rem minmax(0, 1fr);
+        }
+        .db-item-grid .db-span {
+          grid-column: 1 / -1;
+        }
+      }
+      .db-thumb {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 16 / 11;
+        overflow: hidden;
+        border: 2px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg-subtle);
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: center;
+      }
+      .db-thumb img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .db-color {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .db-color input[type='color'] {
+        flex-shrink: 0;
+        width: 3rem;
+        height: auto;
+        min-height: 2.75rem;
+        border: 2px solid var(--border);
+        border-radius: 0.5rem;
+        background: var(--bg);
+        padding: 0.2rem;
+        cursor: pointer;
+      }
+      .db-color input[type='color']::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      .db-color input[type='color']::-webkit-color-swatch {
+        border: none;
+        border-radius: 0.3rem;
+      }
+      .db-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.5rem;
+      }
+      .db-chips:empty {
+        display: none;
+      }
+      .db-chip {
+        border: 2px solid var(--border);
+        border-radius: 0.3rem;
+        padding: 0.05rem 0.45rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: var(--bg-elevated);
+      }
+      .db-alert {
+        border: 2px solid #000;
+        border-radius: 0.5rem;
+        padding: 0.7rem 0.9rem;
+        font-weight: 600;
+        color: #000;
+      }
+      .db-alert-error {
+        background: var(--pop-pink);
+      }
+      .db-savebar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 40;
+        background: var(--bg);
+        border-top: 3px solid var(--border);
+      }
+      .db-dirty {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--pop-orange);
+      }
+      .db-toast {
+        position: fixed;
+        right: 1rem;
+        bottom: 5.5rem;
+        left: 1rem;
+        z-index: 50;
+        margin-left: auto;
+        max-width: 26rem;
+        border: 3px solid #000;
+        border-radius: 0.6rem;
+        box-shadow: 5px 5px 0 0 #000;
+        padding: 0.85rem 2.5rem 0.85rem 1rem;
+        font-weight: 600;
+        color: #000;
+        animation: pop-in 0.35s var(--ease-spring) both;
+      }
+      .db-toast.is-success {
+        background: var(--pop-green);
+      }
+      .db-toast.is-error {
+        background: var(--pop-pink);
+      }
+      .db-toast a {
+        text-decoration: underline;
+      }
+      .db-toast button {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.6rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+      /* Sits above the save bar only while the form is open. */
+      body:not(:has(#form-view:not([hidden]))) .db-toast {
+        bottom: 1rem;
+      }
+      /* Project grid cards */
+      .db-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 3px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--bg-elevated);
+        box-shadow: 5px 5px 0 0 var(--shadow);
+      }
+      .db-card-cover {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-bottom: 3px solid var(--border);
+      }
+      .db-cover-fill {
+        position: absolute;
+        inset: 0;
+      }
+      .db-card-cover img,
+      .db-cover-fill img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .db-card-cover span,
+      .db-cover-fill span {
+        position: absolute;
+        inset: auto 0.75rem 0.6rem;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #000;
+      }
+      .db-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+      }
+      .db-card-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: auto;
+        padding-top: 0.5rem;
+      }
+      .db-filter {
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        padding: 0.3rem 0.8rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--bg-elevated);
+      }
+      .db-filter[aria-pressed='true'] {
+        background: var(--pop-yellow);
+        color: #000;
+      }
+    </style>
+
+    <script>
+      import { initDashboard } from '../scripts/dashboard';
+      initDashboard();
+    </script>
+  </body>
+</html>
