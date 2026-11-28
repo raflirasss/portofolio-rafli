@@ -8,6 +8,7 @@
  *   #edit/<slug>     → edit a project
  */
 import type { Project, ProjectDetailBlock } from '../types/portfolio';
+import { VARIANT_WIDTHS } from '../utils/image-variants';
 
 interface PageData {
   manualProjects: { slug: string; title: string }[];
@@ -18,6 +19,8 @@ interface PageData {
 /** An image in the form: an existing path or a freshly compressed data URL. */
 interface FormImage {
   src: string;
+  /** Resized copies of a new upload, keyed by width. Existing images have none. */
+  variants?: Record<string, string>;
   alt?: string;
   caption?: string;
 }
@@ -96,25 +99,42 @@ const readPending = (): Pending | undefined => {
   }
 };
 
-/** Shrinks an image to WebP (or JPEG where WebP encoding is unsupported). GIFs are kept. */
-async function compressImage(file: File): Promise<string> {
+/** Shrinks an image to WebP (or JPEG where WebP encoding is unsupported), plus
+ * smaller copies for phones (see utils/image-variants.ts). GIFs are kept as-is. */
+async function compressImage(file: File): Promise<FormImage> {
   if (file.type === 'image/gif') {
-    return new Promise((resolve, reject) => {
+    const src = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     });
+    return { src };
   }
   const bitmap = await createImageBitmap(file);
+  const encode = (width: number, height: number, type?: string) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width);
+    canvas.height = Math.round(height);
+    const context = canvas.getContext('2d')!;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (type) return canvas.toDataURL(type, type === 'image/webp' ? 0.82 : 0.85);
+    const webp = canvas.toDataURL('image/webp', 0.82);
+    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.85);
+  };
   const scale = Math.min(1, MAX_WIDTH / bitmap.width, MAX_HEIGHT / bitmap.height);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const width = bitmap.width * scale;
+  const height = bitmap.height * scale;
+  const src = encode(width, height);
+  const type = src.slice(5, src.indexOf(';'));
+  const variants: Record<string, string> = {};
+  for (const target of VARIANT_WIDTHS) {
+    const ratio = Math.min(1, target / width);
+    variants[target] = encode(width * ratio, height * ratio, type);
+  }
   bitmap.close();
-  const webp = canvas.toDataURL('image/webp', 0.82);
-  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.85);
+  return { src, variants };
 }
 
 function autogrow(textarea: HTMLTextAreaElement) {
@@ -539,7 +559,7 @@ export function initDashboard() {
       const chosen = file.files?.[0];
       if (!chosen) return;
       try {
-        state.image = { src: await compressImage(chosen) };
+        state.image = await compressImage(chosen);
         paint();
         updatePreview();
       } catch {
@@ -593,7 +613,7 @@ export function initDashboard() {
     const chosen = coverFile.files?.[0];
     if (!chosen) return;
     try {
-      cover = { src: await compressImage(chosen) };
+      cover = await compressImage(chosen);
       paintCover();
     } catch {
       toast('error', 'Gambar tidak bisa dibaca.');
@@ -664,7 +684,7 @@ export function initDashboard() {
       year: text('year') || undefined,
       role: text('role') || undefined,
       company: text('company') || undefined,
-      cover: cover ? { src: cover.src, alt: text('coverAlt'), position: text('coverPosition') } : undefined,
+      cover: cover ? ({ src: cover.src, variants: cover.variants, alt: text('coverAlt'), position: text('coverPosition') } as Project['cover']) : undefined,
       palette: [text('color1'), text('color2')],
       links: {
         live: text('live') || undefined,
@@ -690,7 +710,7 @@ export function initDashboard() {
       }),
       gallery: [...lists.gallery.children].flatMap((row) => {
         const image = (row as HTMLElement & { galleryState?: { image: FormImage | null } }).galleryState?.image;
-        return image ? [{ src: image.src, alt: rowValue(row, 'alt'), caption: rowValue(row, 'caption') || undefined }] : [];
+        return image ? [{ src: image.src, variants: image.variants, alt: rowValue(row, 'alt'), caption: rowValue(row, 'caption') || undefined }] : [];
       }),
       featured: field('featured').checked,
       isHobbyProject: hobbyInput.checked,

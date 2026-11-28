@@ -9,12 +9,12 @@ import SmartImage from '../../components/ui/SmartImage.astro';
 import Tag from '../../components/ui/Tag.astro';
 import { portfolio } from '../../data/portfolio';
 import type { Project } from '../../types/portfolio';
-import { getProjectNeighbours, projectUrl } from '../../utils/content';
+import { getProjectNeighbours, projectIndex, projectUrl } from '../../utils/content';
 
 export const getStaticPaths = (() =>
-  portfolio.projects.map((project, index) => ({
+  portfolio.projects.map((project) => ({
     params: { slug: project.slug },
-    props: { project, index },
+    props: { project, index: projectIndex(project.slug) },
   }))) satisfies GetStaticPaths;
 
 interface Props {
@@ -24,7 +24,7 @@ interface Props {
 
 const { project, index } = Astro.props;
 const { next } = getProjectNeighbours(project.slug);
-const nextIndex = portfolio.projects.findIndex((item) => item.slug === next?.slug);
+const nextIndex = next ? projectIndex(next.slug) : 0;
 
 const facts = [
   { label: 'Category', value: project.category },

@@ -87,11 +87,12 @@ const marqueeColors = ['pop-yellow', 'pop-pink', 'pop-cyan', 'pop-green', 'pop-o
                       widths={[400, 640, 900]}
                       sizes="(min-width: 1024px) 26vw, 60vw"
                       priority={index === 0}
+                      loading="eager"
                       class="aspect-[4/5] size-full object-cover"
                     />
                   </span>
                   <span class="flex items-center justify-between gap-3 px-1 pt-2">
-                    <span class="truncate text-sm font-bold">{shortTitle(project.title)}</span>
+                    <span class="line-clamp-2 text-sm leading-tight font-bold">{shortTitle(project.title)}</span>
                     <ArrowRight size={16} stroke-width={2.5} class="shrink-0" aria-hidden="true" />
                   </span>
                 </a>

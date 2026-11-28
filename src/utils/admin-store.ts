@@ -130,8 +130,14 @@ function githubStore(token: string, repo: string, branch: string): Store {
       }
       const data = await blob(serialize(change.projects), 'utf-8');
       tree.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: data.sha });
-      for (const path of change.remove) {
-        tree.push({ path: publicPath(path), mode: '100644', type: 'blob', sha: null });
+      if (change.remove.length > 0) {
+        // Deleting a path that isn't in the repo fails the whole commit, so only
+        // remove files that exist (older images may have no resized copies).
+        const existing = await api<{ tree: { path: string }[] }>(`/git/trees/${commit.tree.sha}?recursive=1`);
+        const paths = new Set(existing.tree.map((entry) => entry.path));
+        for (const path of new Set(change.remove)) {
+          if (paths.has(publicPath(path))) tree.push({ path: publicPath(path), mode: '100644', type: 'blob', sha: null });
+        }
       }
 
       const newTree = await api<{ sha: string }>('/git/trees', {

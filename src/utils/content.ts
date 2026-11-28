@@ -127,11 +127,19 @@ export const projectUrl = (project: Project) => `/projects/${project.slug}/`;
 
 export const projectCategories = [...new Set(projects.map((project) => project.category))];
 
-export function getProjectNeighbours(slug: string) {
+/** The section a project is listed in: Selected Work or Hobby Projects. */
+function projectGroup(slug: string) {
   const current = projects.find((project) => project.slug === slug);
-  const group = current?.isHobbyProject
+  return current?.isHobbyProject
     ? projects.filter((project) => project.isHobbyProject)
     : projects.filter((project) => !project.isHobbyProject);
+}
+
+/** Position within its own section, so a project has the same number on the homepage and its page. */
+export const projectIndex = (slug: string) => projectGroup(slug).findIndex((project) => project.slug === slug);
+
+export function getProjectNeighbours(slug: string) {
+  const group = projectGroup(slug);
   const index = group.findIndex((project) => project.slug === slug);
   return {
     previous: index > 0 ? group[index - 1] : undefined,

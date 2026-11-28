@@ -10,7 +10,7 @@
 import type { APIRoute } from 'astro';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { getSecret } from 'astro:env/server';
-import { imagePaths, parseProject, ValidationError } from '../../../utils/admin-project';
+import { filesOf, imagePaths, parseProject, ValidationError } from '../../../utils/admin-project';
 import { getStore, StoreError } from '../../../utils/admin-store';
 
 export const prerender = false;
@@ -76,7 +76,7 @@ const save = (request: Request, isNew: boolean) =>
       return {
         projects: next,
         add: files,
-        remove: imagePaths(previous).filter((path) => !kept.has(path)),
+        remove: filesOf(imagePaths(previous).filter((path) => !kept.has(path))),
         message: `${isNew ? 'feat: add' : 'chore: update'} project "${project.title}" from dashboard`,
       };
     });
@@ -96,7 +96,7 @@ export const DELETE: APIRoute = ({ request, url }) =>
       return {
         projects: projects.filter((item) => item !== project),
         add: [],
-        remove: imagePaths(project),
+        remove: filesOf([...new Set(imagePaths(project))]),
         message: `chore: remove project "${project.title}" from dashboard`,
       };
     });

@@ -5,6 +5,7 @@
  * already exists ("/images/projects/<slug>/…") or a new upload as a data URL
  * ("data:image/webp;base64,…"). Everything is checked here before it is saved.
  */
+import { VARIANT_WIDTHS, variantPath, withVariants } from './image-variants';
 import type { GalleryImage, ImageAsset, Project, ProjectDetailBlock, ProjectLink, ProjectStatus, SocialPlatform } from '../types/portfolio';
 
 export const HOBBY_CATEGORY = 'Hobby Projects';
@@ -99,12 +100,27 @@ function image(
     if (bytes > MAX_IMAGE_BYTES) fail(`${field} terlalu besar (maks 2,5 MB).`);
     path = `${IMAGE_DIR}/${ctx.slug}/${ctx.name}-${Date.now().toString(36)}.${ext}`;
     ctx.files.push({ path, base64: match[2] });
+    // Resized copies made in the browser (not for GIFs). Same format as the original.
+    const variants = (data.variants && typeof data.variants === 'object' ? data.variants : {}) as Raw;
+    if (ext !== 'gif') {
+      for (const width of VARIANT_WIDTHS) {
+        const variant = variants[String(width)];
+        if (variant === undefined) continue;
+        const parts = typeof variant === 'string' ? /^data:(image\/[a-z]+);base64,([A-Za-z0-9+/=]+)$/.exec(variant) : null;
+        if (!parts || parts[1] !== match[1]) fail(`${field}: versi kecil gambar tidak valid.`);
+        if ((parts![2].length * 3) / 4 > MAX_IMAGE_BYTES) fail(`${field} terlalu besar.`);
+        ctx.files.push({ path: variantPath(path, width), base64: parts![2] });
+      }
+    }
   } else {
     if (!ctx.allowedPaths.has(src)) fail(`${field}: path gambar tidak dikenal.`);
     path = src;
   }
   return { src: path, alt, ...(position && { position }) };
 }
+
+/** Every file a list of image paths owns, including resized copies. */
+export const filesOf = (paths: string[]) => paths.flatMap(withVariants);
 
 /** All image paths a project references. */
 export function imagePaths(project: Project | undefined): string[] {

@@ -1,10 +1,12 @@
 ---
 /**
  * Picks the right image strategy for an ImageSource:
- * imported files → optimized <Image>, public paths → plain lazy <img>.
+ * imported files → optimized <Image>; public paths → <img> with a srcset of
+ * the resized copies saved by /dashboard (see utils/image-variants.ts).
  */
 import { Image } from 'astro:assets';
 import type { ImageSource } from '../../types/portfolio';
+import { publicSrcset } from '../../utils/public-srcset';
 
 interface Props {
   src: ImageSource;
@@ -12,7 +14,10 @@ interface Props {
   class?: string;
   widths?: number[];
   sizes?: string;
+  /** Loads first and with high priority — use for the main above-the-fold image. */
   priority?: boolean;
+  /** Overrides lazy loading, e.g. for images visible on load that aren't the main one. */
+  loading?: 'eager' | 'lazy';
   /** CSS object-position for cropped images. */
   position?: string;
 }
@@ -26,13 +31,24 @@ const {
   priority = false,
   position,
 } = Astro.props;
-const loading = priority ? 'eager' : 'lazy';
+const loading = Astro.props.loading ?? (priority ? 'eager' : 'lazy');
 const style = position ? `object-position:${position}` : undefined;
+const srcset = typeof src === 'string' ? await publicSrcset(src) : undefined;
 ---
 
 {
   typeof src === 'string' ? (
-    <img src={src} alt={alt} class={className} style={style} loading={loading} decoding="async" />
+    <img
+      src={src}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
+      alt={alt}
+      class={className}
+      style={style}
+      loading={loading}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+    />
   ) : (
     <Image
       src={src}

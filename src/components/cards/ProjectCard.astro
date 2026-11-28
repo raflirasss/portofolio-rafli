@@ -68,7 +68,7 @@ const color = colors[index % colors.length];
         project.repositoryMeta && (
           <p class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.68rem] font-bold uppercase">
             <span>{project.repositoryMeta.language ?? 'Repository'}</span>
-            <span>★ {project.repositoryMeta.stars}</span>
+            {project.repositoryMeta.stars > 0 && <span>★ {project.repositoryMeta.stars}</span>}
             <span>Updated {new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(new Date(project.repositoryMeta.updatedAt))}</span>
           </p>
         )
