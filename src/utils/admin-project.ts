@@ -216,7 +216,22 @@ export function parseProject(input: unknown, previous?: Project): { project: Pro
     ...(gallery.length > 0 && { gallery }),
     ...(raw.featured === true && { featured: true }),
     ...(isHobbyProject && { isHobbyProject: true }),
+    ...(raw.private === true && { private: true }),
   };
 
   return { project, files };
+}
+
+/**
+ * Applies a manual order from /dashboard. `order` must list exactly the
+ * current keys; otherwise the list changed elsewhere and the dashboard should reload.
+ */
+export function reorder<T>(items: T[], order: unknown, key: (item: T) => string): T[] {
+  if (!Array.isArray(order) || !order.every((value) => typeof value === 'string')) fail('Urutan tidak valid.');
+  const byKey = new Map(items.map((item) => [key(item), item]));
+  const keys = order as string[];
+  if (keys.length !== items.length || new Set(keys).size !== keys.length || !keys.every((value) => byKey.has(value))) {
+    fail('Daftar sudah berubah. Muat ulang dashboard lalu atur urutannya lagi.');
+  }
+  return keys.map((value) => byKey.get(value)!);
 }

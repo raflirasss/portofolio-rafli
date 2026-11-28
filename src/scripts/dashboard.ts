@@ -9,7 +9,7 @@
  */
 import type { Project, ProjectDetailBlock } from '../types/portfolio';
 import { createCertificates } from './dashboard-certificates';
-import { $, autogrow, compressImage, formatSize, h, slugify, splitList, type FormImage } from './dashboard-shared';
+import { $, autogrow, compressImage, formatSize, h, moveButtons, moveItem, orderSavedNote, setVisibility, slugify, splitList, thumbnail, visibilityPill, type FormImage } from './dashboard-shared';
 
 interface PageData {
   manualProjects: { slug: string; title: string }[];
@@ -61,7 +61,7 @@ function coverArt(src: string | undefined, palette: [string, string], title: str
   const box = h('div', { class: 'db-card-cover' });
   box.style.background = `linear-gradient(135deg, ${palette[0]}, ${palette[1]})`;
   if (src) {
-    const img = h('img', { src, alt: '', decoding: 'async' });
+    const img = thumbnail(src);
     if (position) img.style.objectPosition = position;
     box.append(img);
   } else {
@@ -91,6 +91,8 @@ export function initDashboard() {
   let savedSnapshot = '';
   let saving = false;
   let filter = 'Semua';
+  /** Unsaved manual order of the project grid, or null. */
+  let orderDraft: Project[] | null = null;
 
   /* ── Toast ─────────────────────────────────────────────────────── */
 
@@ -152,7 +154,9 @@ export function initDashboard() {
 
   /* ── Views & routing ───────────────────────────────────────────── */
 
-  const isDirty = () => (!views.form.hidden && savedSnapshot !== '' && snapshot() !== savedSnapshot) || certs.isDirty();
+  const orderChanged = () => !!orderDraft && orderDraft.some((project, index) => project !== projects[index]);
+  const isDirty = () =>
+    (!views.form.hidden && savedSnapshot !== '' && snapshot() !== savedSnapshot) || certs.isDirty() || orderChanged() || certs.orderChanged();
 
   function show(view: keyof typeof views) {
     for (const [name, element] of Object.entries(views)) element.hidden = name !== view;
@@ -206,6 +210,9 @@ export function initDashboard() {
     if (isDirty() && !confirm('Ada perubahan yang belum disimpan. Tinggalkan form?')) return;
     savedSnapshot = '';
     certs.clearSnapshot();
+    orderDraft = null;
+    certs.discardOrder();
+    renderList();
     if (location.hash.slice(1) === hash) route();
     else if (hash) location.hash = hash;
     else history.pushState(null, '', location.pathname), route();
@@ -220,6 +227,9 @@ export function initDashboard() {
     lastHash = location.hash;
     savedSnapshot = '';
     certs.clearSnapshot();
+    orderDraft = null;
+    certs.discardOrder();
+    renderList();
     route();
   });
   window.addEventListener('popstate', () => {
@@ -306,7 +316,13 @@ export function initDashboard() {
     renderFilters();
     $('#project-count').textContent = String(projects.length);
     const query = search.value.trim().toLowerCase();
-    const visible = projects.filter(
+    const source = orderDraft ?? projects;
+    const canReorder = filter === 'Semua' && !query && source.length > 1;
+    $('#project-order-hint').textContent = canReorder
+      ? 'Atur urutan dengan tombol ↑ ↓ di kartu. Bagian Selected Work dan Hobby Projects di situs masing-masing mengikuti urutan ini.'
+      : 'Hapus pencarian/filter (pilih "Semua") untuk mengatur urutan.';
+    $('[data-orderbar="projects"]').hidden = !orderChanged();
+    const visible = source.filter(
       (project) =>
         (filter === 'Semua' || project.category === filter) &&
         (!query || `${project.title} ${project.category} ${project.slug}`.toLowerCase().includes(query)),
@@ -319,7 +335,7 @@ export function initDashboard() {
 
     grid.replaceChildren(
       ...visible.map((project) => {
-        const index = projects.indexOf(project);
+        const index = source.indexOf(project);
         const edit = h('button', { type: 'button', class: 'db-btn db-btn-sm pop-yellow flex-1' }, 'Edit');
         const remove = h('button', { type: 'button', class: 'db-btn db-btn-sm db-btn-plain', ariaLabel: `Hapus ${project.title}` }, 'Hapus');
         edit.addEventListener('click', () => go(`edit/${project.slug}`));
@@ -330,8 +346,17 @@ export function initDashboard() {
           {},
           h(
             'article',
-            { class: 'db-card' },
-            coverArt(cover, project.palette, project.title, project.cover?.position),
+            { class: `db-card${project.private ? ' is-private' : ''}` },
+            h(
+              'div',
+              { class: 'relative' },
+              coverArt(cover, project.palette, project.title, project.cover?.position),
+              canReorder &&
+                moveButtons(index, source.length, project.title, (delta) => {
+                  orderDraft = moveItem(source, index, delta);
+                  renderList();
+                }),
+            ),
             h(
               'div',
               { class: 'db-card-body' },
@@ -341,7 +366,8 @@ export function initDashboard() {
                 h('span', { class: `nb-box-sm eyebrow px-1.5 py-0.5 ${CARD_COLORS[index % CARD_COLORS.length]}` }, String(index + 1).padStart(2, '0')),
                 h('span', { class: 'nb-box-sm eyebrow bg-elevated px-1.5 py-0.5' }, project.category),
                 project.featured && h('span', { class: 'nb-box-sm eyebrow pop-yellow px-1.5 py-0.5' }, '★ Featured'),
-                project.status && h('span', { class: 'nb-box-sm eyebrow pop-green ml-auto px-1.5 py-0.5' }, project.status),
+                project.status && h('span', { class: 'nb-box-sm eyebrow pop-green px-1.5 py-0.5' }, project.status),
+                visibilityPill(project.private, () => toggleVisibility(project)),
               ),
               h('h2', { class: 'text-lg leading-snug font-bold text-balance' }, project.title),
               h('p', { class: 'db-hint mt-0 truncate font-mono' }, `/projects/${project.slug}`),
@@ -349,7 +375,8 @@ export function initDashboard() {
                 'div',
                 { class: 'db-card-actions' },
                 edit,
-                h('a', { href: `/projects/${project.slug}`, target: '_blank', rel: 'noopener', class: 'db-btn db-btn-sm db-btn-plain' }, 'Lihat ↗'),
+                !project.private &&
+                  h('a', { href: `/projects/${project.slug}`, target: '_blank', rel: 'noopener', class: 'db-btn db-btn-sm db-btn-plain' }, 'Lihat ↗'),
                 remove,
               ),
             ),
@@ -357,6 +384,45 @@ export function initDashboard() {
         );
       }),
     );
+  }
+
+  $('[data-order-cancel="projects"]').addEventListener('click', () => {
+    orderDraft = null;
+    renderList();
+  });
+  $<HTMLButtonElement>('[data-order-save="projects"]').addEventListener('click', async (event) => {
+    if (!orderDraft) return;
+    const button = event.currentTarget as HTMLButtonElement;
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    orderSavedNote.set('projects');
+    try {
+      await request('PATCH', '', { order: orderDraft.map((project) => project.slug) });
+      orderDraft = null;
+      await load();
+      toast('success', `Urutan proyek disimpan.${mode === 'github' ? ' Situs diperbarui dalam ±1–3 menit.' : ''}`);
+    } catch (error) {
+      orderSavedNote.take();
+      toast('error', (error as Error).message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Simpan urutan';
+    }
+  });
+
+  async function toggleVisibility(project: Project) {
+    const next = { ...project, private: !project.private };
+    const pending: Pending = { action: 'edit', slug: project.slug, title: project.title, at: Date.now() };
+    storage(PENDING_KEY, JSON.stringify(pending));
+    try {
+      await request('PUT', '', { project: next });
+      await load();
+      storage(PENDING_KEY, null);
+      toast('success', `"${project.title}" sekarang ${next.private ? 'Private (disembunyikan dari situs)' : 'Public (tampil di situs)'}.${mode === 'github' ? ' Situs diperbarui dalam ±1–3 menit.' : ''}`);
+    } catch (error) {
+      storage(PENDING_KEY, null);
+      toast('error', (error as Error).message);
+    }
   }
 
   async function deleteProject(project: Project) {
@@ -741,6 +807,7 @@ export function initDashboard() {
       }),
       featured: field('featured').checked,
       isHobbyProject: hobbyInput.checked,
+      private: form.querySelector<HTMLInputElement>('input[name="visibility"]:checked')?.value === 'private',
     };
   }
 
@@ -824,6 +891,7 @@ export function initDashboard() {
     set('live', project.links?.live);
     set('repo', project.links?.repo);
     field('featured').checked = !!project.featured;
+    setVisibility(form, !!project.private);
     hobbyInput.checked = !!project.isHobbyProject;
     categoryInput.disabled = hobbyInput.checked;
     if (project.cover && typeof project.cover.src === 'string') {
@@ -886,6 +954,7 @@ export function initDashboard() {
   function updatePreview() {
     const text = (name: string) => field(name).value.trim();
     $('[data-slug-preview]').textContent = text('slug') || '…';
+    $('[data-private-note]').hidden = form.querySelector<HTMLInputElement>('input[name="visibility"]:checked')?.value !== 'private';
     $('[data-preview-title]').textContent = text('title') || 'Judul proyek';
     $('[data-preview-summary]').textContent = text('summary') || 'Ringkasan singkat proyek tampil di sini.';
     $('[data-counter="summary"]').textContent = `${text('summary').length}/400`;
@@ -923,12 +992,15 @@ export function initDashboard() {
       const landed = fresh && projects.some((project) => project.slug === pending.slug) === (pending.action !== 'delete');
       // A save that reloaded the dev server: land on the list and show the result.
       if (landed && location.hash) history.replaceState(null, '', location.pathname);
+      const orderTab = orderSavedNote.take();
+      if (orderTab) history.replaceState(null, '', orderTab === 'projects' ? location.pathname : `${location.pathname}#${orderTab}`);
       const certLanded = certs.consumePending();
       if (certLanded) history.replaceState(null, '', `${location.pathname}#certificates`);
       lastHash = location.hash;
       route();
       if (landed) showResult(pending);
       if (certLanded) certs.showResult(certLanded);
+      if (orderTab) toast('success', `Urutan ${orderTab === 'projects' ? 'proyek' : 'sertifikat'} disimpan.`);
     })
     .catch(() => logout());
 }

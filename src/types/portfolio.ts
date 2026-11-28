@@ -177,6 +177,8 @@ export interface Project {
   featured?: boolean;
   /** Hobby projects appear in separate section, not Selected Work. */
   isHobbyProject?: boolean;
+  /** Private: kept in the data and on /dashboard, but not shown anywhere on the site. */
+  private?: boolean;
 }
 
 export type ExperienceType =
@@ -233,6 +235,8 @@ export interface Certificate {
   /** Path to the original PDF in /public, e.g. "/documents/certificates/aws.pdf". */
   file?: string;
   tags?: string[];
+  /** Private: kept in the data and on /dashboard, but not shown anywhere on the site. */
+  private?: boolean;
 }
 
 export interface Milestone {

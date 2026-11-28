@@ -216,7 +216,8 @@ export const portfolio: Portfolio = {
   // ────────────────────────────────────────────────────────── Certificates ──
   // Certificates live in src/data/certificates.json (newest first) — add and
   // edit them at /dashboard. An empty list hides the section.
-  certificates: certificatesData as Certificate[],
+  // Private certificates stay in the JSON (and on /dashboard) but are not shown.
+  certificates: (certificatesData as Certificate[]).filter((certificate) => !certificate.private),
 
   // ──────────────────────────────────────────────────────────────── Socials ──
   // Leave `url` empty ("") to hide a link. Order here = order on the site.
@@ -299,7 +300,8 @@ export const portfolio: Portfolio = {
 };
 
 // Projects live in src/data/projects.json — add and edit them at /dashboard.
-portfolio.projects.push(...(dashboardProjects as Portfolio['projects']));
+// Private projects stay in the JSON (and on /dashboard) but get no card and no page.
+portfolio.projects.push(...(dashboardProjects as Portfolio['projects']).filter((project) => !project.private));
 
 // Refresh hobby-project repository metadata during build; editorial content stays local.
 portfolio.projects = await syncGithubProjects(portfolio.projects);

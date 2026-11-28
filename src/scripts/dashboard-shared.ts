@@ -1,7 +1,7 @@
 /**
  * Helpers shared by the /dashboard scripts (projects and certificates).
  */
-import { VARIANT_WIDTHS } from '../utils/image-variants';
+import { VARIANT_WIDTHS, variantPath } from '../utils/image-variants';
 
 /** An image in the form: an existing path or a freshly compressed data URL. */
 export interface FormImage {
@@ -93,4 +93,72 @@ export async function compressImage(file: File): Promise<FormImage> {
 export function autogrow(textarea: HTMLTextAreaElement) {
   textarea.style.height = 'auto';
   textarea.style.height = `${textarea.scrollHeight + 4}px`;
+}
+
+/** Moves one item up (-1) or down (+1) and returns a new array. */
+export function moveItem<T>(items: T[], index: number, delta: -1 | 1): T[] {
+  const next = [...items];
+  const [item] = next.splice(index, 1);
+  next.splice(index + delta, 0, item);
+  return next;
+}
+
+/** ↑ ↓ buttons laid over a card cover, for changing the order shown on the site. */
+export function moveButtons(index: number, total: number, label: string, move: (delta: -1 | 1) => void) {
+  const button = (delta: -1 | 1, text: string, title: string) => {
+    const element = h('button', { type: 'button', class: 'db-icon-btn', ariaLabel: `${title}: ${label}`, title }, text);
+    element.disabled = delta === -1 ? index === 0 : index === total - 1;
+    element.addEventListener('click', () => move(delta));
+    return element;
+  };
+  return h('div', { class: 'db-move' }, button(-1, '↑', 'Pindah ke atas'), button(1, '↓', 'Pindah ke bawah'));
+}
+
+/** Remembers a saved order across the dev-server reload that follows it. */
+export const orderSavedNote = {
+  set(tab: string) {
+    try {
+      sessionStorage.setItem('dashboard-order-saved', JSON.stringify({ tab, at: Date.now() }));
+    } catch {
+      /* storage unavailable */
+    }
+  },
+  take(): string | undefined {
+    try {
+      const note = JSON.parse(sessionStorage.getItem('dashboard-order-saved') ?? 'null') as { tab: string; at: number } | null;
+      sessionStorage.removeItem('dashboard-order-saved');
+      return note && Date.now() - note.at < 30_000 ? note.tab : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+};
+
+/** Small thumbnail for dashboard cards: the 480px copy, falling back to the original. */
+export function thumbnail(src: string) {
+  const small = src.startsWith('/') && /\.(webp|jpe?g|png)$/i.test(src) ? variantPath(src, 480) : src;
+  const img = h('img', { src: small, alt: '', decoding: 'async' });
+  if (small !== src) img.addEventListener('error', () => (img.src = src), { once: true });
+  return img;
+}
+
+/** Selects Public/Private in a form's visibility radios. */
+export function setVisibility(form: HTMLFormElement, isPrivate: boolean) {
+  const radio = form.querySelector<HTMLInputElement>(`input[name="visibility"][value="${isPrivate ? 'private' : 'public'}"]`);
+  if (radio) radio.checked = true;
+}
+
+/** Clickable Public/Private pill on a dashboard card. */
+export function visibilityPill(isPrivate: boolean | undefined, toggle: () => void) {
+  const pill = h(
+    'button',
+    {
+      type: 'button',
+      class: `db-vis ml-auto${isPrivate ? ' is-private' : ''}`,
+      title: isPrivate ? 'Private: tidak tampil di situs. Klik untuk jadikan Public.' : 'Public: tampil di situs. Klik untuk jadikan Private.',
+    },
+    isPrivate ? '🔒 Private' : '🌐 Public',
+  );
+  pill.addEventListener('click', toggle);
+  return pill;
 }

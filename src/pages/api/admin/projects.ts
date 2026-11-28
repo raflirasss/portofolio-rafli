@@ -6,10 +6,11 @@
  *   POST    → create   { project }
  *   PUT     → update   { project }            (matched by slug)
  *   DELETE  → remove   ?slug=<slug>
+ *   PATCH   → reorder  { order: [slug, …] }   (order shown on the site)
  */
 import type { APIRoute } from 'astro';
 import { handle, json } from '../../../utils/admin-api';
-import { filesOf, imagePaths, parseProject, ValidationError } from '../../../utils/admin-project';
+import { filesOf, imagePaths, parseProject, reorder, ValidationError } from '../../../utils/admin-project';
 import { getStore } from '../../../utils/admin-store';
 
 export const prerender = false;
@@ -65,5 +66,18 @@ export const DELETE: APIRoute = ({ request, url }) =>
         message: `chore: remove project "${project.title}" from dashboard`,
       };
     });
+    return json({ ok: true, mode: store.mode });
+  });
+
+export const PATCH: APIRoute = ({ request }) =>
+  handle(request, async () => {
+    const body = (await request.json()) as { order?: unknown };
+    const store = getStore();
+    await store.update((projects) => ({
+      items: reorder(projects, body.order, (project) => project.slug),
+      add: [],
+      remove: [],
+      message: 'chore: reorder projects from dashboard',
+    }));
     return json({ ok: true, mode: store.mode });
   });

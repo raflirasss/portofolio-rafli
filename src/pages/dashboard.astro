@@ -119,6 +119,7 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
         </div>
 
         <div data-panel="projects" role="tabpanel">
+          <p class="db-hint mt-0 mb-4" id="project-order-hint"></p>
           <div class="mb-6 flex flex-wrap items-center gap-3">
             <input type="search" id="search" class="db-input max-w-xs" placeholder="Cari judul atau kategori…" />
             <div class="flex flex-wrap gap-2" id="filters"></div>
@@ -138,12 +139,26 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
               </details>
             )
           }
+          <div class="db-savebar" data-orderbar="projects" hidden>
+            <div class="container-page flex flex-wrap items-center gap-3 py-3">
+              <button type="button" class="db-btn pop-yellow" data-order-save="projects">Simpan urutan</button>
+              <button type="button" class="db-btn db-btn-plain" data-order-cancel="projects">Batal</button>
+              <span class="db-dirty">● Urutan berubah, belum disimpan</span>
+            </div>
+          </div>
         </div>
 
         <div data-panel="certificates" role="tabpanel" hidden>
           <ul id="cert-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"></ul>
           <p id="cert-empty" class="db-panel text-center" hidden>Belum ada sertifikat. Klik <b>+ Sertifikat baru</b> untuk mulai.</p>
-          <p class="db-hint mt-6">Sertifikat otomatis diurutkan dari yang terbaru berdasarkan tanggal terbit.</p>
+          <p class="db-hint mt-6">Atur urutan dengan tombol ↑ ↓ di kartu; situs menampilkan sertifikat sesuai urutan ini. Sertifikat baru otomatis masuk di urutan pertama.</p>
+          <div class="db-savebar" data-orderbar="certificates" hidden>
+            <div class="container-page flex flex-wrap items-center gap-3 py-3">
+              <button type="button" class="db-btn pop-yellow" data-order-save="certificates">Simpan urutan</button>
+              <button type="button" class="db-btn db-btn-plain" data-order-cancel="certificates">Batal</button>
+              <span class="db-dirty">● Urutan berubah, belum disimpan</span>
+            </div>
+          </div>
         </div>
 
         <div data-panel="cv" role="tabpanel" hidden>
@@ -179,6 +194,14 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
             <fieldset class="db-panel">
               <legend class="db-legend pop-yellow">1 · Info utama</legend>
               <div class="db-grid">
+                <div class="db-span">
+                  <span class="db-label">Visibilitas</span>
+                  <div class="db-seg" role="radiogroup" aria-label="Visibilitas">
+                    <label><input type="radio" name="visibility" value="public" checked /><span>🌐 Public</span></label>
+                    <label><input type="radio" name="visibility" value="private" /><span>🔒 Private</span></label>
+                  </div>
+                  <span class="db-hint">Private: tetap tersimpan dan bisa diedit di dashboard, tapi tidak tampil di situs.</span>
+                </div>
                 <label class="db-span">
                   <span class="db-label">Judul <i>*</i></span>
                   <input name="title" class="db-input" maxlength="160" placeholder="Nama Brand — Website Company Profile" />
@@ -327,6 +350,7 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
           <!-- Preview -->
           <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <p class="eyebrow mb-3">Preview kartu</p>
+            <p class="db-private-note mb-3" data-private-note hidden>🔒 Private — tidak tampil di situs</p>
             <article class="card-surface overflow-hidden rounded-xl">
               <div class="pop-yellow border-b-[3px] border-black p-3 dark:border-white">
                 <div class="relative aspect-[16/11] overflow-hidden rounded-md border-[3px] border-black" data-preview-cover></div>
@@ -361,6 +385,14 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
             <fieldset class="db-panel">
               <legend class="db-legend pop-yellow">1 · Info sertifikat</legend>
               <div class="db-grid">
+                <div class="db-span">
+                  <span class="db-label">Visibilitas</span>
+                  <div class="db-seg" role="radiogroup" aria-label="Visibilitas">
+                    <label><input type="radio" name="visibility" value="public" checked /><span>🌐 Public</span></label>
+                    <label><input type="radio" name="visibility" value="private" /><span>🔒 Private</span></label>
+                  </div>
+                  <span class="db-hint">Private: tetap tersimpan dan bisa diedit di dashboard, tapi tidak tampil di situs.</span>
+                </div>
                 <label class="db-span">
                   <span class="db-label">Judul <i>*</i></span>
                   <input name="title" class="db-input" maxlength="160" placeholder="Belajar Dasar AI" />
@@ -436,6 +468,7 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
 
           <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <p class="eyebrow mb-3">Preview kartu</p>
+            <p class="db-private-note mb-3" data-cert-private-note hidden>🔒 Private — tidak tampil di situs</p>
             <article class="card-surface overflow-hidden rounded-xl">
               <div class="m-2 overflow-hidden rounded-md border-[3px] border-black">
                 <div class="db-thumb db-thumb-cert rounded-none border-0" data-cert-preview-image></div>
@@ -884,7 +917,7 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
         font-weight: 700;
       }
       /* Sits above the save bar only while the form is open. */
-      body:not(:has(#form-view:not([hidden]), #cert-form-view:not([hidden]))) .db-toast {
+      body:not(:has(#form-view:not([hidden]), #cert-form-view:not([hidden]), [data-panel]:not([hidden]) > [data-orderbar]:not([hidden]))) .db-toast {
         bottom: 1rem;
       }
       /* Tabs */
@@ -948,6 +981,79 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
         margin-top: 1.5rem;
         border-top: 2px dashed var(--border);
         padding-top: 1.25rem;
+      }
+      .db-seg {
+        display: inline-flex;
+        overflow: hidden;
+        border: 2px solid var(--border);
+        border-radius: 0.6rem;
+      }
+      .db-seg label {
+        cursor: pointer;
+      }
+      .db-seg input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .db-seg span {
+        display: block;
+        padding: 0.5rem 1rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .db-seg label + label span {
+        border-left: 2px solid var(--border);
+      }
+      .db-seg input:checked + span {
+        background: var(--pop-yellow);
+        color: #000;
+      }
+      .db-seg input:focus-visible + span {
+        outline: 3px solid var(--pop-blue);
+        outline-offset: -3px;
+      }
+      .db-private-note {
+        border: 2px dashed var(--border);
+        border-radius: 0.5rem;
+        padding: 0.4rem 0.7rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .db-vis {
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        padding: 0.05rem 0.55rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: var(--bg-elevated);
+      }
+      .db-vis:hover {
+        background: var(--pop-yellow);
+        color: #000;
+      }
+      .db-vis.is-private {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .db-card.is-private .db-card-cover {
+        opacity: 0.45;
+        filter: grayscale(0.6);
+      }
+      .db-move {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        z-index: 1;
+        display: flex;
+        gap: 0.35rem;
+      }
+      .db-move .db-icon-btn {
+        width: 2.25rem;
+        height: 2.25rem;
+        box-shadow: 2px 2px 0 0 var(--shadow);
       }
       .db-cert-cover span {
         inset: 0;

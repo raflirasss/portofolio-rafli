@@ -5,7 +5,7 @@
  * Routes (URL hash): #certificates (list), #cert/new, #cert/edit/<id>.
  */
 import type { Certificate } from '../types/portfolio';
-import { $, autogrow, compressImage, formatSize, h, slugify, splitList, type FormImage } from './dashboard-shared';
+import { $, autogrow, compressImage, formatSize, h, moveButtons, moveItem, orderSavedNote, setVisibility, slugify, splitList, thumbnail, visibilityPill, type FormImage } from './dashboard-shared';
 
 const API = '/api/admin/certificates';
 const MAX_PAYLOAD = 4_000_000;
@@ -67,6 +67,9 @@ export function createCertificates(ctx: CertificateContext) {
   const grid = $('#cert-grid');
 
   let certificates: Certificate[] = [];
+  /** Unsaved manual order, or null. */
+  let orderDraft: Certificate[] | null = null;
+  const orderChanged = () => !!orderDraft && orderDraft.some((certificate, index) => certificate !== certificates[index]);
   let editing: string | null = null;
   let image: FormImage | null = null;
   /** Existing PDF path, or a new upload as a data URL. */
@@ -77,10 +80,12 @@ export function createCertificates(ctx: CertificateContext) {
   /* ── List ──────────────────────────────────────────────────────── */
 
   function render() {
+    const source = orderDraft ?? certificates;
     $('#cert-count').textContent = String(certificates.length);
     $('#cert-empty').hidden = certificates.length > 0;
+    $('[data-orderbar="certificates"]').hidden = !orderChanged();
     grid.replaceChildren(
-      ...certificates.map((certificate) => {
+      ...source.map((certificate, index) => {
         const edit = h('button', { type: 'button', class: 'db-btn db-btn-sm pop-yellow flex-1' }, 'Edit');
         const remove = h('button', { type: 'button', class: 'db-btn db-btn-sm db-btn-plain', ariaLabel: `Hapus ${certificate.title}` }, 'Hapus');
         edit.addEventListener('click', () => ctx.go(`cert/edit/${certificate.id}`));
@@ -92,12 +97,28 @@ export function createCertificates(ctx: CertificateContext) {
           {},
           h(
             'article',
-            { class: 'db-card' },
-            h('div', { class: 'db-card-cover db-cert-cover' }, src ? h('img', { src, alt: '', decoding: 'async' }) : h('span', {}, certificate.issuer)),
+            { class: `db-card${certificate.private ? ' is-private' : ''}` },
+            h(
+              'div',
+              { class: 'relative' },
+              h('div', { class: 'db-card-cover db-cert-cover' }, src ? thumbnail(src) : h('span', {}, certificate.issuer)),
+              source.length > 1 &&
+                moveButtons(index, source.length, certificate.title, (delta) => {
+                  orderDraft = moveItem(source, index, delta);
+                  render();
+                }),
+            ),
             h(
               'div',
               { class: 'db-card-body' },
-              h('div', { class: 'flex flex-wrap items-center gap-1.5' }, h('span', { class: 'nb-box-sm eyebrow bg-elevated px-1.5 py-0.5' }, certificate.issuer), h('span', { class: 'eyebrow' }, certificate.date)),
+              h(
+                'div',
+                { class: 'flex flex-wrap items-center gap-1.5' },
+                h('span', { class: 'nb-box-sm eyebrow pop-yellow px-1.5 py-0.5 tabular-nums' }, String(index + 1).padStart(2, '0')),
+                h('span', { class: 'nb-box-sm eyebrow bg-elevated px-1.5 py-0.5' }, certificate.issuer),
+                h('span', { class: 'eyebrow' }, certificate.date),
+                visibilityPill(certificate.private, () => toggleVisibility(certificate)),
+              ),
               h('h2', { class: 'text-lg leading-snug font-bold text-balance' }, certificate.title),
               certificate.kind && h('p', { class: 'db-hint mt-0' }, certificate.kind),
               h(
@@ -118,6 +139,46 @@ export function createCertificates(ctx: CertificateContext) {
     const result = await ctx.request<{ certificates: Certificate[] }>('GET', '', undefined, API);
     certificates = result.certificates;
     render();
+  }
+
+  $('[data-order-cancel="certificates"]').addEventListener('click', () => {
+    orderDraft = null;
+    render();
+  });
+  $<HTMLButtonElement>('[data-order-save="certificates"]').addEventListener('click', async (event) => {
+    if (!orderDraft) return;
+    const button = event.currentTarget as HTMLButtonElement;
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    orderSavedNote.set('certificates');
+    try {
+      await ctx.request('PATCH', '', { order: orderDraft.map((certificate) => certificate.id) }, API);
+      orderDraft = null;
+      await load();
+      ctx.toast('success', `Urutan sertifikat disimpan.${ctx.mode() === 'github' ? ' Situs diperbarui dalam ±1–3 menit.' : ''}`);
+    } catch (error) {
+      orderSavedNote.take();
+      ctx.toast('error', (error as Error).message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Simpan urutan';
+    }
+  });
+
+  async function toggleVisibility(certificate: Certificate) {
+    const next = { ...certificate, private: !certificate.private };
+    const pending: Pending = { action: 'edit', id: certificate.id!, title: certificate.title, at: Date.now() };
+    session.set(pending);
+    try {
+      await ctx.request('PUT', '', { certificate: next }, API);
+      await load();
+      session.set(null);
+      const later = ctx.mode() === 'github' ? ' Situs diperbarui dalam ±1–3 menit.' : '';
+      ctx.toast('success', `"${certificate.title}" sekarang ${next.private ? 'Private (disembunyikan dari situs)' : 'Public (tampil di situs)'}.${later}`);
+    } catch (error) {
+      session.set(null);
+      ctx.toast('error', (error as Error).message);
+    }
   }
 
   async function removeCertificate(certificate: Certificate) {
@@ -236,6 +297,7 @@ export function createCertificates(ctx: CertificateContext) {
       image: image ? ({ src: image.src, variants: image.variants, alt: text('imageAlt') } as Certificate['image']) : undefined,
       file: pdf?.src,
       tags: splitList(text('tags')),
+      private: form.querySelector<HTMLInputElement>('input[name="visibility"]:checked')?.value === 'private',
     };
   }
 
@@ -283,6 +345,7 @@ export function createCertificates(ctx: CertificateContext) {
     set('credentialUrl', certificate.credentialUrl);
     set('description', certificate.description);
     set('tags', (certificate.tags ?? []).join(', '));
+    setVisibility(form, !!certificate.private);
     if (typeof certificate.image?.src === 'string') {
       image = { src: certificate.image.src };
       set('imageAlt', certificate.image.alt);
@@ -338,6 +401,7 @@ export function createCertificates(ctx: CertificateContext) {
     $('[data-cert-preview-image]').replaceChildren(image ? h('img', { src: image.src, alt: '' }) : h('span', {}, 'Gambar sertifikat'));
     $('[data-cert-preview-meta]').textContent = [text('issuer') || 'Penerbit', text('kind')].filter(Boolean).join(' · ');
     $('[data-cert-preview-title]').textContent = text('title') || 'Judul sertifikat';
+    $('[data-cert-private-note]').hidden = form.querySelector<HTMLInputElement>('input[name="visibility"]:checked')?.value !== 'private';
     $('[data-cert-preview-date]').textContent = fromInputDate(text('date')) || 'Tanggal terbit';
     $('[data-cert-preview-desc]').textContent = text('description');
     $('[data-cert-preview-tags]').replaceChildren(...splitList(text('tags')).map((tag) => h('li', { class: 'db-chip' }, tag)));
@@ -376,6 +440,12 @@ export function createCertificates(ctx: CertificateContext) {
     isDirty,
     isSaving: () => saving,
     clearSnapshot: () => (savedSnapshot = ''),
+    orderChanged,
+    discardOrder: () => {
+      if (!orderDraft) return;
+      orderDraft = null;
+      render();
+    },
     consumePending,
     showResult,
   };

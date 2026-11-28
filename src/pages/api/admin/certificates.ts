@@ -1,17 +1,18 @@
 /**
- * Certificates for /dashboard. Saved to src/data/certificates.json (newest
- * first) plus the preview image and PDF in /public.
+ * Certificates for /dashboard. Saved to src/data/certificates.json in the
+ * order chosen on the dashboard, plus the preview image and PDF in /public.
  *
  *   GET     → all certificates
  *   POST    → create { certificate }
  *   PUT     → update { certificate }   (matched by id)
  *   DELETE  → remove ?id=<id>
+ *   PATCH   → reorder { order: [id, …] }   (order shown on the site)
  */
 import type { APIRoute } from 'astro';
 import type { Certificate } from '../../../types/portfolio';
 import { handle, json } from '../../../utils/admin-api';
-import { certificateFiles, parseCertificate, sortCertificates } from '../../../utils/admin-certificate';
-import { ValidationError } from '../../../utils/admin-project';
+import { certificateFiles, parseCertificate } from '../../../utils/admin-certificate';
+import { reorder, ValidationError } from '../../../utils/admin-project';
 import { CERTIFICATES_PATH, getStore } from '../../../utils/admin-store';
 
 export const prerender = false;
@@ -40,10 +41,11 @@ const save = (request: Request, isNew: boolean) =>
 
       const kept = new Set(certificateFiles(certificate));
       const next = [...items];
-      if (isNew) next.push(certificate);
+      // New certificates go to the top; edits keep their place.
+      if (isNew) next.unshift(certificate);
       else next[index] = certificate;
       return {
-        items: sortCertificates(next),
+        items: next,
         add: files,
         remove: certificateFiles(previous).filter((path) => !kept.has(path)),
         message: `${isNew ? 'feat: add' : 'chore: update'} certificate "${certificate.title}" from dashboard`,
@@ -69,5 +71,18 @@ export const DELETE: APIRoute = ({ request, url }) =>
         message: `chore: remove certificate "${certificate.title}" from dashboard`,
       };
     });
+    return json({ ok: true, mode: certificates.mode });
+  });
+
+export const PATCH: APIRoute = ({ request }) =>
+  handle(request, async () => {
+    const body = (await request.json()) as { order?: unknown };
+    const certificates = store();
+    await certificates.update((items) => ({
+      items: reorder(items, body.order, (certificate) => certificate.id!),
+      add: [],
+      remove: [],
+      message: 'chore: reorder certificates from dashboard',
+    }));
     return json({ ok: true, mode: certificates.mode });
   });

@@ -24,18 +24,6 @@ export function certificateFiles(certificate: Certificate | undefined): string[]
   return files;
 }
 
-/** Newest first; dates that can't be read go last in their original order. */
-export function sortCertificates(items: Certificate[]): Certificate[] {
-  const time = (certificate: Certificate) => {
-    const value = Date.parse(certificate.date);
-    return Number.isNaN(value) ? -Infinity : value;
-  };
-  return items
-    .map((certificate, index) => ({ certificate, index }))
-    .sort((a, b) => time(b.certificate) - time(a.certificate) || a.index - b.index)
-    .map(({ certificate }) => certificate);
-}
-
 export function parseCertificate(input: unknown, previous?: Certificate): { certificate: Certificate; files: PendingFile[] } {
   if (!input || typeof input !== 'object') fail('Data sertifikat tidak valid.');
   const raw = input as Raw;
@@ -82,6 +70,7 @@ export function parseCertificate(input: unknown, previous?: Certificate): { cert
     ...(image && { image }),
     ...(file && { file }),
     ...(tags.length > 0 && { tags }),
+    ...(raw.private === true && { private: true }),
   };
   return { certificate, files };
 }
