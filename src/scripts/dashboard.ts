@@ -3,27 +3,19 @@
  * with repeatable rows, image compression and a live card preview.
  *
  * Views are driven by the URL hash so the browser back button works:
- *   (empty)          → project list
- *   #new             → new project
- *   #edit/<slug>     → edit a project
+ *   (empty)          → projects tab      #new, #edit/<slug>   → project form
+ *   #certificates    → certificates tab  #cert/new, #cert/edit/<id> → certificate form
+ *   #cv              → CV tab
  */
 import type { Project, ProjectDetailBlock } from '../types/portfolio';
-import { VARIANT_WIDTHS } from '../utils/image-variants';
+import { createCertificates } from './dashboard-certificates';
+import { $, autogrow, compressImage, formatSize, h, slugify, splitList, type FormImage } from './dashboard-shared';
 
 interface PageData {
   manualProjects: { slug: string; title: string }[];
   maxGallery: number;
   hobbyCategory: string;
   cvPath: string;
-}
-
-/** An image in the form: an existing path or a freshly compressed data URL. */
-interface FormImage {
-  src: string;
-  /** Resized copies of a new upload, keyed by width. Existing images have none. */
-  variants?: Record<string, string>;
-  alt?: string;
-  caption?: string;
 }
 
 type Action = 'add' | 'edit' | 'delete';
@@ -41,47 +33,7 @@ const PENDING_KEY = 'dashboard-pending';
 const MAX_PAYLOAD = 4_000_000; // Vercel functions accept ~4.5 MB per request
 const MAX_CV_BYTES = 3 * 1024 * 1024;
 
-const formatSize = (bytes: number) =>
-  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-const MAX_WIDTH = 1600;
-const MAX_HEIGHT = 6000;
 const CARD_COLORS = ['pop-yellow', 'pop-pink', 'pop-cyan', 'pop-green', 'pop-orange', 'pop-purple'];
-
-/* ── Small helpers ───────────────────────────────────────────────────── */
-
-const $ = <T extends Element = HTMLElement>(selector: string, root: ParentNode = document) =>
-  root.querySelector(selector) as T;
-
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: { class?: string; dataset?: Record<string, string>; [key: string]: unknown } = {},
-  ...children: (Node | string | false | null | undefined)[]
-): HTMLElementTagNameMap[K] {
-  const { class: className, dataset, ...rest } = props;
-  const element: HTMLElementTagNameMap[K] = document.createElement(tag);
-  Object.assign(element, rest);
-  if (className) element.className = className;
-  if (dataset) Object.assign(element.dataset, dataset);
-  for (const child of children) if (child) element.append(child);
-  return element;
-}
-
-const slugify = (value: string) =>
-  value
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .split(' — ')[0]
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80)
-    .replace(/-+$/, '');
-
-const splitList = (value: string) =>
-  value
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
 
 function storage(key: string): string | null;
 function storage(key: string, value: string | null): void;
@@ -104,49 +56,6 @@ const readPending = (): Pending | undefined => {
   }
 };
 
-/** Shrinks an image to WebP (or JPEG where WebP encoding is unsupported), plus
- * smaller copies for phones (see utils/image-variants.ts). GIFs are kept as-is. */
-async function compressImage(file: File): Promise<FormImage> {
-  if (file.type === 'image/gif') {
-    const src = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-    return { src };
-  }
-  const bitmap = await createImageBitmap(file);
-  const encode = (width: number, height: number, type?: string) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(width);
-    canvas.height = Math.round(height);
-    const context = canvas.getContext('2d')!;
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    if (type) return canvas.toDataURL(type, type === 'image/webp' ? 0.82 : 0.85);
-    const webp = canvas.toDataURL('image/webp', 0.82);
-    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.85);
-  };
-  const scale = Math.min(1, MAX_WIDTH / bitmap.width, MAX_HEIGHT / bitmap.height);
-  const width = bitmap.width * scale;
-  const height = bitmap.height * scale;
-  const src = encode(width, height);
-  const type = src.slice(5, src.indexOf(';'));
-  const variants: Record<string, string> = {};
-  for (const target of VARIANT_WIDTHS) {
-    const ratio = Math.min(1, target / width);
-    variants[target] = encode(width * ratio, height * ratio, type);
-  }
-  bitmap.close();
-  return { src, variants };
-}
-
-function autogrow(textarea: HTMLTextAreaElement) {
-  textarea.style.height = 'auto';
-  textarea.style.height = `${textarea.scrollHeight + 4}px`;
-}
-
 /** Cover-or-gradient thumbnail used by the grid cards and the preview. */
 function coverArt(src: string | undefined, palette: [string, string], title: string, position?: string) {
   const box = h('div', { class: 'db-card-cover' });
@@ -167,7 +76,7 @@ export function initDashboard() {
   const data = JSON.parse($('#dashboard-data').textContent ?? '{}') as PageData;
   const manualSlugs = new Set(data.manualProjects.map((project) => project.slug));
 
-  const views = { login: $('#login-view'), list: $('#list-view'), form: $('#form-view') };
+  const views = { login: $('#login-view'), list: $('#list-view'), form: $('#form-view'), certForm: $('#cert-form-view') };
   const form = $<HTMLFormElement>('#project-form');
   const submitButton = $<HTMLButtonElement>('#submit-button');
   const field = <T extends HTMLElement = HTMLInputElement>(name: string) =>
@@ -215,8 +124,19 @@ export function initDashboard() {
     return result;
   }
 
+  const certs = createCertificates({
+    request: (method, query, body, endpoint) => request(method, query, body, endpoint),
+    toast,
+    go: (hash) => go(hash),
+    showForm: () => show('certForm'),
+    mode: () => mode,
+  });
+
   async function load() {
-    const result = await request<{ mode: 'local' | 'github'; projects: Project[] }>('GET');
+    const [result] = await Promise.all([
+      request<{ mode: 'local' | 'github'; projects: Project[] }>('GET'),
+      certs.load(),
+    ]);
     projects = result.projects;
     mode = result.mode;
     const badge = $('#mode-label');
@@ -232,7 +152,7 @@ export function initDashboard() {
 
   /* ── Views & routing ───────────────────────────────────────────── */
 
-  const isDirty = () => !views.form.hidden && savedSnapshot !== '' && snapshot() !== savedSnapshot;
+  const isDirty = () => (!views.form.hidden && savedSnapshot !== '' && snapshot() !== savedSnapshot) || certs.isDirty();
 
   function show(view: keyof typeof views) {
     for (const [name, element] of Object.entries(views)) element.hidden = name !== view;
@@ -240,10 +160,28 @@ export function initDashboard() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }
 
+  /* Tabs on the list view: projects, certificates, CV. */
+  type Tab = 'projects' | 'certificates' | 'cv';
+  function setTab(tab: Tab) {
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((button) => button.setAttribute('aria-selected', String(button.dataset.tab === tab)));
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => (panel.hidden = panel.dataset.panel !== tab));
+    const add = $<HTMLButtonElement>('#new-project');
+    add.hidden = tab === 'cv';
+    add.textContent = tab === 'certificates' ? '+ Sertifikat baru' : '+ Proyek baru';
+    add.dataset.target = tab === 'certificates' ? 'cert/new' : 'new';
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((button) =>
+    button.addEventListener('click', () => go(button.dataset.tab === 'projects' ? '' : button.dataset.tab!)),
+  );
+
   function route() {
     if (!password) return show('login');
     const hash = decodeURIComponent(location.hash.slice(1));
-    if (hash === 'new') {
+    if (certs.route(hash)) return;
+    if (hash === 'certificates' || hash === 'cv') {
+      setTab(hash);
+      show('list');
+    } else if (hash === 'new') {
       resetForm();
       show('form');
       captureSnapshot();
@@ -258,6 +196,7 @@ export function initDashboard() {
       show('form');
       captureSnapshot();
     } else {
+      setTab('projects');
       show('list');
     }
   }
@@ -266,6 +205,7 @@ export function initDashboard() {
   function go(hash: string) {
     if (isDirty() && !confirm('Ada perubahan yang belum disimpan. Tinggalkan form?')) return;
     savedSnapshot = '';
+    certs.clearSnapshot();
     if (location.hash.slice(1) === hash) route();
     else if (hash) location.hash = hash;
     else history.pushState(null, '', location.pathname), route();
@@ -279,21 +219,27 @@ export function initDashboard() {
     }
     lastHash = location.hash;
     savedSnapshot = '';
+    certs.clearSnapshot();
     route();
   });
   window.addEventListener('popstate', () => {
     if (!location.hash) {
       lastHash = '';
       savedSnapshot = '';
+      certs.clearSnapshot();
       route();
     }
   });
   window.addEventListener('beforeunload', (event) => {
-    if (isDirty() && !saving) event.preventDefault();
+    if (isDirty() && !saving && !certs.isSaving()) event.preventDefault();
   });
 
-  document.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', () => go('')));
-  $('#new-project').addEventListener('click', () => go('new'));
+  document.querySelectorAll<HTMLElement>('[data-back]').forEach((button) =>
+    button.addEventListener('click', () => go(button.dataset.back || '')),
+  );
+  $<HTMLButtonElement>('#new-project').addEventListener('click', (event) =>
+    go((event.currentTarget as HTMLButtonElement).dataset.target ?? 'new'),
+  );
 
   /* ── Login / logout / theme ────────────────────────────────────── */
 
@@ -977,9 +923,12 @@ export function initDashboard() {
       const landed = fresh && projects.some((project) => project.slug === pending.slug) === (pending.action !== 'delete');
       // A save that reloaded the dev server: land on the list and show the result.
       if (landed && location.hash) history.replaceState(null, '', location.pathname);
+      const certLanded = certs.consumePending();
+      if (certLanded) history.replaceState(null, '', `${location.pathname}#certificates`);
       lastHash = location.hash;
       route();
       if (landed) showResult(pending);
+      if (certLanded) certs.showResult(certLanded);
     })
     .catch(() => logout());
 }

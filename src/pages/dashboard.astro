@@ -26,6 +26,8 @@ const pageData = JSON.stringify({ manualProjects, maxGallery: MAX_GALLERY, hobby
   '\\u003c',
 );
 
+const issuers = [...new Set(portfolio.certificates.map((certificate) => certificate.issuer))];
+const kinds = [...new Set(portfolio.certificates.map((certificate) => certificate.kind).filter(Boolean))] as string[];
 const statuses = ['Live', 'Completed', 'In progress', 'Planning', 'Ongoing', 'Research'];
 const positions = [
   ['50% 50%', 'Tengah'],
@@ -61,6 +63,12 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
   </head>
   <body class="db bg-bg text-ink">
     <script type="application/json" id="dashboard-data" set:html={pageData} />
+    <datalist id="issuer-options">
+      {issuers.map((issuer) => <option value={issuer} />)}
+    </datalist>
+    <datalist id="kind-options">
+      {kinds.map((kind) => <option value={kind} />)}
+    </datalist>
     <datalist id="category-options">
       {categories.map((category) => <option value={category} />)}
     </datalist>
@@ -94,54 +102,70 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
         </form>
       </section>
 
-      <!-- ── Project list ──────────────────────────────────────── -->
+      <!-- ── Lists: projects / certificates / CV ─────────────────── -->
       <section id="list-view" hidden>
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="eyebrow mb-3"><span id="project-count">0</span> proyek</p>
-            <h1 class="display text-[clamp(2rem,5vw,3.25rem)]">Kelola <span class="accent-serif">proyek</span></h1>
+            <p class="eyebrow mb-3">Admin</p>
+            <h1 class="display text-[clamp(2rem,5vw,3.25rem)]">Kelola <span class="accent-serif">konten</span></h1>
           </div>
-          <button type="button" id="new-project" class="db-btn pop-green">+ Proyek baru</button>
+          <button type="button" id="new-project" class="db-btn pop-green" data-target="new">+ Proyek baru</button>
         </div>
 
-        <section class="db-panel mb-10" aria-labelledby="cv-title">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="min-w-0">
-              <h2 id="cv-title" class="text-xl font-bold">CV yang bisa di-download</h2>
-              <p class="db-hint mt-1" id="cv-current">Memeriksa CV saat ini…</p>
+        <div class="db-tabs mb-8" role="tablist" aria-label="Bagian dashboard">
+          <button type="button" role="tab" data-tab="projects" aria-selected="true">Proyek <span class="db-tab-count" id="project-count">0</span></button>
+          <button type="button" role="tab" data-tab="certificates" aria-selected="false">Sertifikat <span class="db-tab-count" id="cert-count">0</span></button>
+          <button type="button" role="tab" data-tab="cv" aria-selected="false">CV</button>
+        </div>
+
+        <div data-panel="projects" role="tabpanel">
+          <div class="mb-6 flex flex-wrap items-center gap-3">
+            <input type="search" id="search" class="db-input max-w-xs" placeholder="Cari judul atau kategori…" />
+            <div class="flex flex-wrap gap-2" id="filters"></div>
+          </div>
+
+          <ul id="project-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"></ul>
+          <p id="empty-state" class="db-panel text-center" hidden>Belum ada proyek. Klik <b>+ Proyek baru</b> untuk mulai.</p>
+
+          {
+            manualProjects.length > 0 && (
+              <details class="db-panel mt-10">
+                <summary class="cursor-pointer font-bold">Proyek di portfolio.ts ({manualProjects.length})</summary>
+                <p class="db-hint">Ditulis manual di kode, tidak bisa diedit dari sini.</p>
+                <ul class="mt-2 flex flex-col gap-1 text-sm">
+                  {manualProjects.map((project) => <li>{project.title}</li>)}
+                </ul>
+              </details>
+            )
+          }
+        </div>
+
+        <div data-panel="certificates" role="tabpanel" hidden>
+          <ul id="cert-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"></ul>
+          <p id="cert-empty" class="db-panel text-center" hidden>Belum ada sertifikat. Klik <b>+ Sertifikat baru</b> untuk mulai.</p>
+          <p class="db-hint mt-6">Sertifikat otomatis diurutkan dari yang terbaru berdasarkan tanggal terbit.</p>
+        </div>
+
+        <div data-panel="cv" role="tabpanel" hidden>
+          <section class="db-panel" aria-labelledby="cv-title">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <h2 id="cv-title" class="text-xl font-bold">CV yang bisa di-download</h2>
+                <p class="db-hint mt-1" id="cv-current">Memeriksa CV saat ini…</p>
+              </div>
+              <a href={cv.path} target="_blank" rel="noopener" class="db-btn db-btn-sm db-btn-plain" id="cv-open" hidden>Lihat CV ↗</a>
             </div>
-            <a href={cv.path} target="_blank" rel="noopener" class="db-btn db-btn-sm db-btn-plain" id="cv-open" hidden>Lihat CV ↗</a>
-          </div>
-          <div class="mt-5 flex flex-wrap items-center gap-3">
-            <label class="db-btn db-btn-sm pop-cyan cursor-pointer">
-              <span>Pilih PDF baru</span>
-              <input type="file" accept="application/pdf,.pdf" id="cv-file" class="sr-only" />
-            </label>
-            <span class="text-sm font-semibold" id="cv-chosen">Belum ada file dipilih</span>
-            <button type="button" class="db-btn db-btn-sm pop-yellow" id="cv-upload" disabled>Ganti CV</button>
-          </div>
-          <p class="db-hint">PDF, maksimal 3 MB. CV lama langsung tergantikan; tombol "Download CV" di situs memakai file baru setelah tersimpan.</p>
-        </section>
-
-        <div class="mb-6 flex flex-wrap items-center gap-3">
-          <input type="search" id="search" class="db-input max-w-xs" placeholder="Cari judul atau kategori…" />
-          <div class="flex flex-wrap gap-2" id="filters"></div>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <label class="db-btn db-btn-sm pop-cyan cursor-pointer">
+                <span>Pilih PDF baru</span>
+                <input type="file" accept="application/pdf,.pdf" id="cv-file" class="sr-only" />
+              </label>
+              <span class="text-sm font-semibold" id="cv-chosen">Belum ada file dipilih</span>
+              <button type="button" class="db-btn db-btn-sm pop-yellow" id="cv-upload" disabled>Ganti CV</button>
+            </div>
+            <p class="db-hint">PDF, maksimal 3 MB. CV lama langsung tergantikan; tombol "Download CV" di situs memakai file baru setelah tersimpan.</p>
+          </section>
         </div>
-
-        <ul id="project-grid" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"></ul>
-        <p id="empty-state" class="db-panel text-center" hidden>Belum ada proyek. Klik <b>+ Proyek baru</b> untuk mulai.</p>
-
-        {
-          manualProjects.length > 0 && (
-            <details class="db-panel mt-10">
-              <summary class="cursor-pointer font-bold">Proyek di portfolio.ts ({manualProjects.length})</summary>
-              <p class="db-hint">Ditulis manual di kode, tidak bisa diedit dari sini.</p>
-              <ul class="mt-2 flex flex-col gap-1 text-sm">
-                {manualProjects.map((project) => <li>{project.title}</li>)}
-              </ul>
-            </details>
-          )
-        }
       </section>
 
       <!-- ── Project form ──────────────────────────────────────── -->
@@ -323,6 +347,115 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
             <button type="submit" form="project-form" class="db-btn pop-yellow" id="submit-button">Simpan proyek</button>
             <button type="button" class="db-btn db-btn-plain" data-back>Batal</button>
             <span class="db-dirty" id="dirty-label" hidden>● Ada perubahan belum disimpan</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Certificate form ──────────────────────────────────── -->
+      <section id="cert-form-view" hidden>
+        <button type="button" class="db-back mb-6" data-back="certificates">← Kembali ke sertifikat</button>
+        <h1 class="display mb-8 text-[clamp(1.75rem,4vw,2.75rem)]" id="cert-form-title">Sertifikat baru</h1>
+
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]">
+          <form id="cert-form" class="flex min-w-0 flex-col gap-8" novalidate>
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-yellow">1 · Info sertifikat</legend>
+              <div class="db-grid">
+                <label class="db-span">
+                  <span class="db-label">Judul <i>*</i></span>
+                  <input name="title" class="db-input" maxlength="160" placeholder="Belajar Dasar AI" />
+                </label>
+                <label>
+                  <span class="db-label">Penerbit <i>*</i></span>
+                  <input name="issuer" class="db-input" maxlength="80" list="issuer-options" placeholder="Dicoding" />
+                </label>
+                <label>
+                  <span class="db-label">Jenis <small>opsional</small></span>
+                  <input name="kind" class="db-input" maxlength="120" list="kind-options" placeholder="Course completion certificate" />
+                </label>
+                <label>
+                  <span class="db-label">Tanggal terbit <i>*</i></span>
+                  <input name="date" type="date" class="db-input" />
+                </label>
+                <label>
+                  <span class="db-label">Berlaku sampai <small>kosongkan jika tidak ada</small></span>
+                  <input name="validUntil" type="date" class="db-input" />
+                </label>
+                <label>
+                  <span class="db-label">ID kredensial</span>
+                  <input name="credentialId" class="db-input font-mono" maxlength="120" />
+                </label>
+                <label>
+                  <span class="db-label">Link verifikasi</span>
+                  <input name="credentialUrl" type="url" class="db-input" placeholder="https://…" />
+                </label>
+                <label class="db-span">
+                  <span class="db-label">Deskripsi <small>opsional</small></span>
+                  <textarea name="description" class="db-input" rows="3" maxlength="1500" data-autogrow></textarea>
+                </label>
+                <label class="db-span">
+                  <span class="db-label">Tags <small>pisahkan dengan koma</small></span>
+                  <input name="tags" class="db-input" placeholder="Cloud Computing, AWS" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="db-panel">
+              <legend class="db-legend pop-cyan">2 · Gambar &amp; PDF</legend>
+              <div class="grid gap-5 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                <div class="db-thumb db-thumb-cert" data-cert-image-thumb></div>
+                <div class="flex flex-col gap-4">
+                  <div class="flex flex-wrap gap-2">
+                    <label class="db-btn db-btn-sm pop-cyan cursor-pointer">
+                      <span data-cert-image-pick>Pilih gambar</span>
+                      <input type="file" accept={imageTypes} data-cert-image-file class="sr-only" />
+                    </label>
+                    <button type="button" class="db-btn db-btn-sm db-btn-plain" data-cert-image-remove hidden>Hapus gambar</button>
+                  </div>
+                  <span class="db-hint mt-0">Screenshot atau foto halaman sertifikat. Dikompres otomatis ke WebP.</span>
+                  <label>
+                    <span class="db-label">Alt text gambar <i data-cert-alt-required hidden>*</i></span>
+                    <input name="imageAlt" class="db-input" maxlength="300" placeholder="Sertifikat … atas nama Teuku Muhammad Rafli Rashadifa" />
+                  </label>
+                </div>
+              </div>
+              <div class="db-divider">
+                <span class="db-label">File PDF <small>opsional, maks 2,5 MB</small></span>
+                <div class="flex flex-wrap items-center gap-3">
+                  <label class="db-btn db-btn-sm pop-purple cursor-pointer">
+                    <span data-cert-pdf-pick>Pilih PDF</span>
+                    <input type="file" accept="application/pdf,.pdf" data-cert-pdf-file class="sr-only" />
+                  </label>
+                  <span class="text-sm font-semibold break-all" data-cert-pdf-status>Belum ada PDF</span>
+                  <button type="button" class="db-btn db-btn-sm db-btn-plain" data-cert-pdf-remove hidden>Hapus PDF</button>
+                </div>
+                <span class="db-hint">Tombol "View PDF" di situs membuka file ini. Tanpa PDF, kartu memakai link verifikasi.</span>
+              </div>
+            </fieldset>
+          </form>
+
+          <aside class="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <p class="eyebrow mb-3">Preview kartu</p>
+            <article class="card-surface overflow-hidden rounded-xl">
+              <div class="m-2 overflow-hidden rounded-md border-[3px] border-black">
+                <div class="db-thumb db-thumb-cert rounded-none border-0" data-cert-preview-image></div>
+              </div>
+              <div class="p-5 pt-3">
+                <p class="eyebrow mb-2" data-cert-preview-meta></p>
+                <h3 class="mb-2 text-xl font-bold tracking-[-0.02em] text-balance" data-cert-preview-title></h3>
+                <p class="mb-2 font-mono text-xs font-bold uppercase" data-cert-preview-date></p>
+                <p class="mb-3 line-clamp-4 text-sm font-medium text-ink-soft" data-cert-preview-desc></p>
+                <ul class="flex flex-wrap gap-1.5" data-cert-preview-tags></ul>
+              </div>
+            </article>
+          </aside>
+        </div>
+
+        <div class="db-savebar">
+          <div class="container-page flex flex-wrap items-center gap-3 py-3">
+            <button type="submit" form="cert-form" class="db-btn pop-yellow" id="cert-submit">Simpan sertifikat</button>
+            <button type="button" class="db-btn db-btn-plain" data-back="certificates">Batal</button>
+            <span class="db-dirty" id="cert-dirty-label" hidden>● Ada perubahan belum disimpan</span>
           </div>
         </div>
       </section>
@@ -751,8 +884,76 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
         font-weight: 700;
       }
       /* Sits above the save bar only while the form is open. */
-      body:not(:has(#form-view:not([hidden]))) .db-toast {
+      body:not(:has(#form-view:not([hidden]), #cert-form-view:not([hidden]))) .db-toast {
         bottom: 1rem;
+      }
+      /* Tabs */
+      .db-tabs {
+        display: flex;
+        gap: 0.25rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        border-bottom: 3px solid var(--border);
+      }
+      .db-tabs [role='tab'] {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      @media (max-width: 30rem) {
+        .db-tabs [role='tab'] {
+          padding: 0.55rem 0.75rem !important;
+        }
+      }
+      .db-tabs [role='tab'] {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: -3px;
+        border: 3px solid transparent;
+        border-bottom: none;
+        border-radius: 0.6rem 0.6rem 0 0;
+        padding: 0.6rem 1rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .db-tabs [role='tab']:hover {
+        color: var(--ink);
+      }
+      .db-tabs [role='tab'][aria-selected='true'] {
+        border-color: var(--border);
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .db-tab-count {
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        padding: 0 0.45rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        line-height: 1.4;
+        background: var(--bg-elevated);
+      }
+      .db-tabs [role='tab'][aria-selected='true'] .db-tab-count {
+        background: var(--pop-yellow);
+        color: #000;
+      }
+      .db-thumb-cert {
+        aspect-ratio: 1.414;
+      }
+      .db-cert-cover {
+        aspect-ratio: 1.414;
+        background: var(--bg-subtle);
+      }
+      .db-divider {
+        margin-top: 1.5rem;
+        border-top: 2px dashed var(--border);
+        padding-top: 1.25rem;
+      }
+      .db-cert-cover span {
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
       }
       /* Project grid cards */
       .db-card {

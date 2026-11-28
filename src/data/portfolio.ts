@@ -17,17 +17,14 @@
  *
  *  See README.md → "Customizing content" for step-by-step examples.
  */
-import type { Portfolio } from '../types/portfolio';
+import type { Certificate, Portfolio } from '../types/portfolio';
 import { syncGithubProjects } from '../utils/github';
 import dashboardProjects from './projects.json';
 import { cv } from './cv';
+import certificatesData from './certificates.json';
 
 import profilePhoto from '../assets/profile/rafli-profile.png';
 import graduationPhoto from '../assets/achievements/graduation-2026.jpg';
-import dicodingAwsPreview from '../assets/certificates/dicoding-aws-cloud-practitioner.png';
-import dicodingProjectManagementPreview from '../assets/certificates/dicoding-project-management.png';
-import nfDigitalMarketingPreview from '../assets/certificates/nf-academy-digital-marketing.png';
-import nfDataSciencePreview from '../assets/certificates/nf-academy-codeless-data-science.png';
 
 export const portfolio: Portfolio = {
   // ───────────────────────────────────────────────────────── Personal info ──
@@ -217,76 +214,9 @@ export const portfolio: Portfolio = {
   ],
 
   // ────────────────────────────────────────────────────────── Certificates ──
-  // Add a certificate = add an object here. Empty array hides the section.
-  // Most recent first.
-  certificates: [
-    {
-      title: 'Belajar Dasar Manajemen Proyek',
-      issuer: 'Dicoding',
-      kind: 'Course completion certificate',
-      date: 'November 16, 2026',
-      validUntil: 'November 16, 2029',
-      credentialId: '6RPNORY35X2M',
-      credentialUrl: 'https://www.dicoding.com/certificates/6RPNORY35X2M',
-      description:
-        'Dicoding Academy class on project management fundamentals — the project manager role, project life cycle and methodologies, organizational structure and culture, and a final exam.',
-      image: {
-        src: dicodingProjectManagementPreview,
-        alt: 'Dicoding certificate of completion for Belajar Dasar Manajemen Proyek, awarded to Teuku Muhammad Rafli Rashadifa',
-      },
-      file: '/documents/certificates/dicoding-project-management.pdf',
-      tags: ['Project Management'],
-    },
-    {
-      title: 'Codeless Data Science',
-      issuer: 'NF Academy',
-      kind: 'Certified Independent Study (Studi Independen Bersertifikat)',
-      date: 'December 31, 2025',
-      credentialId: '2079/S-SIB/NFA/XII/2025',
-      credentialUrl: 'https://sinufia.nfacademy.id/certificate-verification/402ca19c-4d40-4875-b775-56d1f1ecc83f',
-      description:
-        '900-hour program (Sep – Dec 2025) on data science with KNIME Analytics Platform — data preparation, aggregation and blending, visualization, machine learning (decision trees, regression, random forest), reporting with BIRT and a team data science project.',
-      image: {
-        src: nfDataSciencePreview,
-        alt: 'NF Academy certificate of Certified Independent Study in Codeless Data Science, awarded to Teuku Muhammad Rafli Rashadifa',
-      },
-      file: '/documents/certificates/nf-academy-codeless-data-science.pdf',
-      tags: ['Data Science', 'KNIME', 'Machine Learning'],
-    },
-    {
-      title: 'Digital Marketing',
-      issuer: 'NF Academy',
-      kind: 'Certified Independent Study (Studi Independen Bersertifikat)',
-      date: 'June 25, 2025',
-      credentialId: '0947/S-SIB/NFA/VI/2025',
-      credentialUrl: 'https://sinufia.nfacademy.id/certificate-verification/1a73b22a-4b71-468d-82e6-82d29522b5c3',
-      description:
-        '900-hour program (Feb – Jun 2025) covering market research, consumer behavior, branding, graphic and video content, social media and email marketing, web content, SEO and search ads, e-commerce and marketplaces, and a team marketing project.',
-      image: {
-        src: nfDigitalMarketingPreview,
-        alt: 'NF Academy certificate of Certified Independent Study in Digital Marketing, awarded to Teuku Muhammad Rafli Rashadifa',
-      },
-      file: '/documents/certificates/nf-academy-digital-marketing.pdf',
-      tags: ['Digital Marketing', 'Social Media', 'E-Commerce'],
-    },
-    {
-      title: 'Cloud Practitioner Essentials (Belajar Dasar AWS Cloud)',
-      issuer: 'Dicoding',
-      kind: 'Course completion certificate',
-      date: 'June 21, 2024',
-      validUntil: 'June 21, 2027',
-      credentialId: '98XWLOD40ZM3',
-      credentialUrl: 'https://www.dicoding.com/certificates/98XWLOD40ZM3',
-      description:
-        'Dicoding Academy class on AWS Cloud fundamentals — services, global infrastructure, security, pricing and the AWS Well-Architected Framework (13 hours).',
-      image: {
-        src: dicodingAwsPreview,
-        alt: 'Dicoding certificate of completion for Cloud Practitioner Essentials (Belajar Dasar AWS Cloud), awarded to Teuku Muhammad Rafli Rashadifa',
-      },
-      file: '/documents/certificates/dicoding-aws-cloud-practitioner.pdf',
-      tags: ['Cloud Computing', 'AWS'],
-    },
-  ],
+  // Certificates live in src/data/certificates.json (newest first) — add and
+  // edit them at /dashboard. An empty list hides the section.
+  certificates: certificatesData as Certificate[],
 
   // ──────────────────────────────────────────────────────────────── Socials ──
   // Leave `url` empty ("") to hide a link. Order here = order on the site.

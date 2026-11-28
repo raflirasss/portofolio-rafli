@@ -1,7 +1,7 @@
 /**
- * Where /dashboard saves projects.
+ * Where /dashboard saves content (projects.json, certificates.json, files in /public).
  *
- * - local:  writes src/data/projects.json and images in public/ (npm run dev).
+ * - local:  writes the JSON file and files in public/ (npm run dev).
  * - github: commits the same files to the repository in one commit; Vercel
  *           then redeploys the site automatically (production).
  */
@@ -11,11 +11,12 @@ import { getSecret } from 'astro:env/server';
 import type { Project } from '../types/portfolio';
 import type { PendingFile } from './admin-project';
 
-const DATA_PATH = 'src/data/projects.json';
+export const PROJECTS_PATH = 'src/data/projects.json';
+export const CERTIFICATES_PATH = 'src/data/certificates.json';
 
-export interface Change {
-  /** The new projects.json content. Leave out to keep it unchanged (e.g. a CV upload). */
-  projects?: Project[];
+export interface Change<T> {
+  /** The new content of the JSON file. Leave out to keep it unchanged (e.g. a CV upload). */
+  items?: T[];
   /** New or replaced files (images, CV), paths relative to /public. */
   add: PendingFile[];
   /** Files to remove, paths relative to /public. */
@@ -23,16 +24,16 @@ export interface Change {
   message: string;
 }
 
-export interface Store {
+export interface Store<T> {
   mode: 'local' | 'github';
-  list(): Promise<Project[]>;
-  /** Reads the latest projects, applies `change`, saves the result. */
-  update(change: (projects: Project[]) => Change): Promise<void>;
+  list(): Promise<T[]>;
+  /** Reads the latest items, applies `change`, saves the result. */
+  update(change: (items: T[]) => Change<T>): Promise<void>;
 }
 
 export class StoreError extends Error {}
 
-const serialize = (projects: Project[]) => `${JSON.stringify(projects, null, 2)}\n`;
+const serialize = (items: unknown[]) => `${JSON.stringify(items, null, 2)}\n`;
 const publicPath = (path: string) => `public${path}`;
 
 /* ── Local files ──────────────────────────────────────────────────────── */
@@ -53,10 +54,10 @@ async function replaceFile(target: string, content: string) {
   }
 }
 
-function localStore(): Store {
+function localStore<T>(dataPath: string): Store<T> {
   const root = process.cwd();
-  const read = async () => JSON.parse(await readFile(join(root, DATA_PATH), 'utf8')) as Project[];
-  const save = async (apply: (projects: Project[]) => Change) => {
+  const read = async () => JSON.parse(await readFile(join(root, dataPath), 'utf8')) as T[];
+  const save = async (apply: (items: T[]) => Change<T>) => {
     const change = apply(await read());
     for (const file of change.add) {
       const target = join(root, publicPath(file.path));
@@ -64,7 +65,7 @@ function localStore(): Store {
       await writeFile(target, Buffer.from(file.base64, 'base64'));
     }
     // Write then rename, so the dev server never reads a half-written file.
-    if (change.projects) await replaceFile(join(root, DATA_PATH), serialize(change.projects));
+    if (change.items) await replaceFile(join(root, dataPath), serialize(change.items));
     for (const path of change.remove) {
       await unlink(join(root, publicPath(path))).catch(() => undefined);
     }
@@ -82,7 +83,7 @@ function localStore(): Store {
 
 /* ── GitHub (one commit per save) ─────────────────────────────────────── */
 
-function githubStore(token: string, repo: string, branch: string): Store {
+function githubStore<T>(dataPath: string, token: string, repo: string, branch: string): Store<T> {
   const api = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
     const response = await fetch(`https://api.github.com/repos/${repo}${path}`, {
       ...init,
@@ -108,8 +109,8 @@ function githubStore(token: string, repo: string, branch: string): Store {
   };
 
   const readAt = async (ref: string) => {
-    const file = await api<{ content: string }>(`/contents/${DATA_PATH}?ref=${encodeURIComponent(ref)}`);
-    return JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')) as Project[];
+    const file = await api<{ content: string }>(`/contents/${dataPath}?ref=${encodeURIComponent(ref)}`);
+    return JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')) as T[];
   };
 
   return {
@@ -129,9 +130,9 @@ function githubStore(token: string, repo: string, branch: string): Store {
         const { sha } = await blob(file.base64, 'base64');
         tree.push({ path: publicPath(file.path), mode: '100644', type: 'blob', sha });
       }
-      if (change.projects) {
-        const data = await blob(serialize(change.projects), 'utf-8');
-        tree.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: data.sha });
+      if (change.items) {
+        const data = await blob(serialize(change.items), 'utf-8');
+        tree.push({ path: dataPath, mode: '100644', type: 'blob', sha: data.sha });
       }
       if (change.remove.length > 0) {
         // Deleting a path that isn't in the repo fails the whole commit, so only
@@ -159,10 +160,11 @@ function githubStore(token: string, repo: string, branch: string): Store {
   };
 }
 
-export function getStore(): Store {
+/** A store for one JSON file (projects by default). */
+export function getStore<T = Project>(dataPath = PROJECTS_PATH): Store<T> {
   const mode = getSecret('ADMIN_STORAGE') ?? (import.meta.env.DEV ? 'local' : 'github');
-  if (mode === 'local') return localStore();
+  if (mode === 'local') return localStore<T>(dataPath);
   const token = getSecret('GITHUB_TOKEN');
   if (!token) throw new StoreError('GITHUB_TOKEN belum diatur di environment variables Vercel.');
-  return githubStore(token, getSecret('GITHUB_REPO') ?? 'raflirasss/portofolio-rafli', getSecret('GITHUB_BRANCH') ?? 'main');
+  return githubStore<T>(dataPath, token, getSecret('GITHUB_REPO') ?? 'raflirasss/portofolio-rafli', getSecret('GITHUB_BRANCH') ?? 'main');
 }

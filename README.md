@@ -80,7 +80,6 @@ already in place. What's left is marked `TODO` in `src/data/portfolio.ts`:
 │   ├── assets/                   ← images, optimized by Astro at build time
 │   │   ├── profile/rafli-profile.png
 │   │   ├── achievements/graduation-2026.jpg
-│   │   └── certificates/dicoding-aws-cloud-practitioner.png   ← preview of the PDF
 │   ├── components/
 │   │   ├── cards/                ← ProjectCard, SkillCard, CertificateCard
 │   │   ├── layout/               ← BaseHead (SEO + theme script), Footer
@@ -156,34 +155,13 @@ and stored in `public/images/projects/<slug>/`.
 
 The order in `projects.json` is the order on the site; new projects are added at the end.
 
-### 3. Add a new certificate
+### 3. Add or edit a certificate — `/dashboard` → Sertifikat
 
-1. Put the PDF in `public/documents/certificates/`.
-2. Optionally add a preview image (for example a PNG of the first page) in `src/assets/certificates/` and import it at the top of `portfolio.ts`.
-3. Add an entry:
-
-```ts
-import rwdPreview from '../assets/certificates/freecodecamp-rwd.png';
-// …
-certificates: [
-  {
-    title: 'Responsive Web Design',
-    issuer: 'freeCodeCamp',
-    kind: 'Course completion certificate',             // optional label next to the issuer
-    date: 'March 2026',
-    validUntil: 'March 2029',                          // optional
-    credentialId: 'ABC-123',                           // optional
-    credentialUrl: 'https://…',                        // optional → "Verify credential" button
-    description: 'What the course covered.',           // optional
-    image: { src: rwdPreview, alt: 'Responsive Web Design certificate' }, // optional preview
-    file: '/documents/certificates/freecodecamp-rwd.pdf', // optional → "View PDF" button
-    tags: ['Web Development'],
-  },
-  // …more
-],
-```
-
-With one certificate, the card uses a wide layout. With two or more, it switches to a grid.
+Certificates live in `src/data/certificates.json` and are managed from the **Sertifikat**
+tab of `/dashboard`: title, issuer, dates, credential ID/link, description, tags, a preview
+image (compressed to WebP in `public/images/certificates/<id>/`) and an optional PDF
+(max 2.5 MB, stored in `public/documents/certificates/`). The list is sorted newest first
+by issue date automatically.
 
 ### 3b. Add an achievement or milestone
 
@@ -308,19 +286,10 @@ are never sent to visitors, so you can keep high-quality originals there.
 | --------------------- | ------------------------------------------------------ |
 | Profile portrait      | `src/assets/profile/rafli-profile.png`                 |
 | Graduation photo      | `src/assets/achievements/graduation-2026.jpg`          |
-| Dicoding preview      | `src/assets/certificates/dicoding-aws-cloud-practitioner.png` |
 
 **Replace a photo:** overwrite the file and keep the same name. Nothing else changes.
 
-**Add a new image** (for example a certificate preview):
-
-```ts
-import myCertificate from '../assets/certificates/my-certificate.png';
-// …
-{ title: 'My certificate', image: { src: myCertificate, alt: 'Describe the image' }, … }
-```
-
-Project images are uploaded from `/dashboard` instead.
+Project and certificate images are uploaded from `/dashboard` instead.
 
 **Crop control:** `position` sets which part of the image stays in frame when it's cropped
 (CSS `object-position`), for example `position: '50% 30%'` keeps a face near the top in view.

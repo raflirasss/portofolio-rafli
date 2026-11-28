@@ -31,11 +31,11 @@ export interface PendingFile {
 
 type Raw = Record<string, unknown>;
 
-const fail = (message: string): never => {
+export const fail = (message: string): never => {
   throw new ValidationError(message);
 };
 
-function text(value: unknown, field: string, max: number, required = false): string | undefined {
+export function text(value: unknown, field: string, max: number, required = false): string | undefined {
   if (value === undefined || value === null || value === '') {
     if (required) fail(`${field} wajib diisi.`);
     return undefined;
@@ -47,7 +47,7 @@ function text(value: unknown, field: string, max: number, required = false): str
   return trimmed;
 }
 
-function list(value: unknown, field: string, maxItems: number, maxLength: number): string[] {
+export function list(value: unknown, field: string, maxItems: number, maxLength: number): string[] {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) return fail(`${field} harus berupa daftar.`);
   const items = value.map((item) => text(item, field, maxLength)).filter((item): item is string => !!item);
@@ -55,7 +55,7 @@ function list(value: unknown, field: string, maxItems: number, maxLength: number
   return [...new Set(items)];
 }
 
-function url(value: unknown, field: string): string | undefined {
+export function url(value: unknown, field: string): string | undefined {
   const raw = text(value, field, 500);
   if (!raw) return undefined;
   try {
@@ -77,10 +77,10 @@ function color(value: unknown, field: string): string {
  * Resolves one image: keeps an existing path, or queues a new upload and
  * returns the path it will live at.
  */
-function image(
+export function parseImage(
   raw: unknown,
   field: string,
-  ctx: { slug: string; allowedPaths: Set<string>; files: PendingFile[]; name: string },
+  ctx: { dir: string; allowedPaths: Set<string>; files: PendingFile[]; name: string },
 ): ImageAsset | undefined {
   if (raw === undefined || raw === null) return undefined;
   if (typeof raw !== 'object') return fail(`${field} tidak valid.`);
@@ -98,7 +98,7 @@ function image(
     if (!match || !ext) return fail(`${field}: format gambar harus WebP, JPG, PNG atau GIF.`);
     const bytes = Math.floor((match[2].length * 3) / 4);
     if (bytes > MAX_IMAGE_BYTES) fail(`${field} terlalu besar (maks 2,5 MB).`);
-    path = `${IMAGE_DIR}/${ctx.slug}/${ctx.name}-${Date.now().toString(36)}.${ext}`;
+    path = `${ctx.dir}/${ctx.name}-${Date.now().toString(36)}.${ext}`;
     ctx.files.push({ path, base64: match[2] });
     // Resized copies made in the browser (not for GIFs). Same format as the original.
     const variants = (data.variants && typeof data.variants === 'object' ? data.variants : {}) as Raw;
@@ -178,14 +178,14 @@ export function parseProject(input: unknown, previous?: Project): { project: Pro
   });
   if (details.length > 12) fail('Maksimal 12 blok detail.');
 
-  const ctx = { slug, allowedPaths, files };
-  const cover = image(raw.cover, 'Cover', { ...ctx, name: 'cover' });
+  const ctx = { dir: `${IMAGE_DIR}/${slug}`, allowedPaths, files };
+  const cover = parseImage(raw.cover, 'Cover', { ...ctx, name: 'cover' });
 
   const galleryRaw = Array.isArray(raw.gallery) ? raw.gallery : [];
   if (galleryRaw.length > MAX_GALLERY) fail(`Galeri maksimal ${MAX_GALLERY} gambar.`);
   const gallery: GalleryImage[] = galleryRaw
     .map((item, index) => {
-      const asset = image(item, `Galeri ${index + 1}`, { ...ctx, name: `gallery-${index + 1}` });
+      const asset = parseImage(item, `Galeri ${index + 1}`, { ...ctx, name: `gallery-${index + 1}` });
       if (!asset) return undefined;
       const caption = text((item as Raw)?.caption, `Caption galeri ${index + 1}`, 300);
       return { ...asset, ...(caption && { caption }) };

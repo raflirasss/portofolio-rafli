@@ -39,7 +39,7 @@ const save = (request: Request, isNew: boolean) =>
       if (isNew) next.push(project);
       else next[index] = project;
       return {
-        projects: next,
+        items: next,
         add: files,
         remove: filesOf(imagePaths(previous).filter((path) => !kept.has(path))),
         message: `${isNew ? 'feat: add' : 'chore: update'} project "${project.title}" from dashboard`,
@@ -59,7 +59,7 @@ export const DELETE: APIRoute = ({ request, url }) =>
       const project = projects.find((item) => item.slug === slug);
       if (!project) throw new ValidationError('Proyek tidak ditemukan.');
       return {
-        projects: projects.filter((item) => item !== project),
+        items: projects.filter((item) => item !== project),
         add: [],
         remove: filesOf([...new Set(imagePaths(project))]),
         message: `chore: remove project "${project.title}" from dashboard`,

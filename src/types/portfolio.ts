@@ -215,6 +215,8 @@ export interface Education {
 }
 
 export interface Certificate {
+  /** Stable id used by /dashboard (and for file names), e.g. "dicoding-aws". */
+  id?: string;
   title: string;
   issuer: string;
   /** Kind of credential, e.g. "Course completion certificate". */
