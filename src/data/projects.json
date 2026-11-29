@@ -143,44 +143,6 @@
     ]
   },
   {
-    "slug": "human-activity-detection",
-    "title": "Human Activity Detection & Tracking",
-    "summary": "Capstone research project using YOLO to detect and track human activity in an administrative area.",
-    "description": "An Informatics Engineering capstone / research project that applies YOLO-based computer vision to detect and track human activity within an administrative area.",
-    "category": "Hobby Projects",
-    "tags": [
-      "Capstone",
-      "Computer Vision",
-      "Research"
-    ],
-    "tech": [
-      "YOLO",
-      "Computer Vision",
-      "Object Tracking"
-    ],
-    "status": "Research",
-    "palette": [
-      "#20c997",
-      "#1e3a8a"
-    ],
-    "details": [
-      {
-        "heading": "Overview",
-        "body": "A capstone / research project focused on detecting and tracking human activity in an administrative area using the YOLO object detection family."
-      },
-      {
-        "heading": "Scope",
-        "body": [
-          "Human detection with YOLO",
-          "Activity detection",
-          "Tracking within an administrative area"
-        ]
-      }
-    ],
-    "isHobbyProject": true,
-    "private": true
-  },
-  {
     "slug": "arenesia",
     "title": "Arenesia — Social Media & Brand Content",
     "summary": "Educational social media content and brand presence for a liquid palm sugar brand across Instagram, Facebook and Shopee.",
@@ -273,156 +235,6 @@
     ]
   },
   {
-    "slug": "portofolio-jupen",
-    "title": "Portofolio Jupen — Interactive Storybook Portfolio",
-    "summary": "An illustrated storybook portfolio where visitors pull a book from a shelf, open it and turn its pages like a real paper portfolio.",
-    "description": "A playful portfolio experience built for a game designer and artist. The site replaces normal scrolling with a bookshelf, a physical-style book opening sequence and page turns, keeping the work itself at the centre of the interaction.",
-    "category": "Hobby Projects",
-    "tags": [
-      "Interactive Portfolio",
-      "Storybook UI",
-      "Animation"
-    ],
-    "tech": [
-      "Astro",
-      "TypeScript",
-      "GSAP",
-      "Vanilla CSS",
-      "SVG"
-    ],
-    "status": "Live",
-    "year": "2026",
-    "role": "Developer",
-    "cover": {
-      "src": "/images/projects/portofolio-jupen/portofolio-jupen.webp",
-      "alt": "Screenshot of Portofolio Jupen live website showing an interactive storybook portfolio interface"
-    },
-    "palette": [
-      "#ff5ca8",
-      "#b388ff"
-    ],
-    "links": {
-      "live": "https://portofolio-jupen.vercel.app/",
-      "repo": "https://github.com/raflirasss/portofolio-jupen"
-    },
-    "details": [
-      {
-        "heading": "Overview",
-        "body": "An interactive, illustrated storybook portfolio for a game designer and artist. Cover image captured from the live site."
-      },
-      {
-        "heading": "Interaction",
-        "body": [
-          "Browse books on a hand-drawn shelf",
-          "Open a book and turn pages",
-          "Use keyboard arrows, page-edge clicks or swipes",
-          "Supports reduced motion and keyboard navigation"
-        ]
-      }
-    ],
-    "isHobbyProject": true
-  },
-  {
-    "slug": "auto-job-apply-using-ai",
-    "title": "AI Job Hunter — Automated Job Application Assistant",
-    "summary": "A local job-search assistant that finds vacancies, scores fit against a CV, creates tailored application documents and tracks applications.",
-    "description": "A Windows application designed to reduce repetitive job-search work while keeping applications grounded in the candidate profile. It can discover listings, score matches, generate CVs and cover letters, and apply by email or permitted employer forms.",
-    "category": "Hobby Projects",
-    "tags": [
-      "AI Automation",
-      "Job Search",
-      "Full Stack"
-    ],
-    "tech": [
-      "Python",
-      "FastAPI",
-      "React",
-      "Playwright",
-      "Claude API",
-      "Docker"
-    ],
-    "status": "In progress",
-    "year": "2026",
-    "role": "Builder",
-    "palette": [
-      "#3ddc84",
-      "#4d7cff"
-    ],
-    "links": {
-      "repo": "https://github.com/raflirasss/Auto-job-apply-using-ai"
-    },
-    "details": [
-      {
-        "heading": "Overview",
-        "body": "A personal job-hunting assistant for discovering, evaluating and managing job applications."
-      },
-      {
-        "heading": "Guardrails",
-        "body": [
-          "Uses only information in the CV and profile",
-          "Stops when it cannot answer a question safely",
-          "Refuses duplicate and already-applied jobs",
-          "Supports assisted review before submission"
-        ]
-      }
-    ],
-    "isHobbyProject": true,
-    "private": true
-  },
-  {
-    "slug": "naya-birthday",
-    "title": "Birthday Quest — The Lost Birthday Wish",
-    "summary": "A small pastel pixel-art RPG made as a birthday surprise, with exploration, friendly NPCs, collectibles, puzzles and arcade mini games.",
-    "description": "A playable birthday experience where the player explores five connected areas, talks to NPCs, collects stars and memories, solves a puzzle and reaches a birthday cake with a personal letter.",
-    "category": "Hobby Projects",
-    "tags": [
-      "Pixel Art RPG",
-      "Game",
-      "Interactive Story"
-    ],
-    "tech": [
-      "Astro",
-      "React",
-      "Phaser 3",
-      "Zustand",
-      "Howler.js",
-      "Tailwind CSS"
-    ],
-    "status": "Live",
-    "year": "2026",
-    "role": "Developer",
-    "cover": {
-      "src": "/images/projects/naya-birthday/naya-birthday.webp",
-      "alt": "Screenshot of Birthday Quest live website showing its pastel pixel-art birthday game"
-    },
-    "palette": [
-      "#4de1ff",
-      "#ff8a3d"
-    ],
-    "links": {
-      "live": "https://naya-birthday.vercel.app/",
-      "repo": "https://github.com/raflirasss/naya-birthday"
-    },
-    "details": [
-      {
-        "heading": "Gameplay",
-        "body": [
-          "Live-site screenshot captured from naya-birthday.vercel.app.",
-          "Explore five connected areas",
-          "Talk to friendly NPCs",
-          "Collect magical stars and memories",
-          "Play two arcade mini games",
-          "Solve a puzzle and reach the birthday finale"
-        ]
-      },
-      {
-        "heading": "Controls",
-        "body": "Desktop uses WASD or arrow keys, E or Space to interact, Shift to run and Esc for the menu. Touch devices use an on-screen joystick and action controls."
-      }
-    ],
-    "isHobbyProject": true
-  },
-  {
     "slug": "latihan-morse",
     "title": "Morse Code Trainer — Learn Morse by Tapping",
     "summary": "A web app for learning Morse code: tap for a dit, hold for a dah, and watch each letter light up on a Morse tree.",
@@ -478,5 +290,193 @@
       }
     ],
     "isHobbyProject": true
+  },
+  {
+    "slug": "portofolio-jupen",
+    "title": "Portofolio Jupen — Interactive Storybook Portfolio",
+    "summary": "An illustrated storybook portfolio where visitors pull a book from a shelf, open it and turn its pages like a real paper portfolio.",
+    "description": "A playful portfolio experience built for a game designer and artist. The site replaces normal scrolling with a bookshelf, a physical-style book opening sequence and page turns, keeping the work itself at the centre of the interaction.",
+    "category": "Hobby Projects",
+    "tags": [
+      "Interactive Portfolio",
+      "Storybook UI",
+      "Animation"
+    ],
+    "tech": [
+      "Astro",
+      "TypeScript",
+      "GSAP",
+      "Vanilla CSS",
+      "SVG"
+    ],
+    "status": "Live",
+    "year": "2026",
+    "role": "Developer",
+    "cover": {
+      "src": "/images/projects/portofolio-jupen/portofolio-jupen.webp",
+      "alt": "Screenshot of Portofolio Jupen live website showing an interactive storybook portfolio interface"
+    },
+    "palette": [
+      "#ff5ca8",
+      "#b388ff"
+    ],
+    "links": {
+      "live": "https://portofolio-jupen.vercel.app/",
+      "repo": "https://github.com/raflirasss/portofolio-jupen"
+    },
+    "details": [
+      {
+        "heading": "Overview",
+        "body": "An interactive, illustrated storybook portfolio for a game designer and artist. Cover image captured from the live site."
+      },
+      {
+        "heading": "Interaction",
+        "body": [
+          "Browse books on a hand-drawn shelf",
+          "Open a book and turn pages",
+          "Use keyboard arrows, page-edge clicks or swipes",
+          "Supports reduced motion and keyboard navigation"
+        ]
+      }
+    ],
+    "isHobbyProject": true
+  },
+  {
+    "slug": "naya-birthday",
+    "title": "Birthday Quest — The Lost Birthday Wish",
+    "summary": "A small pastel pixel-art RPG made as a birthday surprise, with exploration, friendly NPCs, collectibles, puzzles and arcade mini games.",
+    "description": "A playable birthday experience where the player explores five connected areas, talks to NPCs, collects stars and memories, solves a puzzle and reaches a birthday cake with a personal letter.",
+    "category": "Hobby Projects",
+    "tags": [
+      "Pixel Art RPG",
+      "Game",
+      "Interactive Story"
+    ],
+    "tech": [
+      "Astro",
+      "React",
+      "Phaser 3",
+      "Zustand",
+      "Howler.js",
+      "Tailwind CSS"
+    ],
+    "status": "Live",
+    "year": "2026",
+    "role": "Developer",
+    "cover": {
+      "src": "/images/projects/naya-birthday/naya-birthday.webp",
+      "alt": "Screenshot of Birthday Quest live website showing its pastel pixel-art birthday game"
+    },
+    "palette": [
+      "#4de1ff",
+      "#ff8a3d"
+    ],
+    "links": {
+      "live": "https://naya-birthday.vercel.app/",
+      "repo": "https://github.com/raflirasss/naya-birthday"
+    },
+    "details": [
+      {
+        "heading": "Gameplay",
+        "body": [
+          "Live-site screenshot captured from naya-birthday.vercel.app.",
+          "Explore five connected areas",
+          "Talk to friendly NPCs",
+          "Collect magical stars and memories",
+          "Play two arcade mini games",
+          "Solve a puzzle and reach the birthday finale"
+        ]
+      },
+      {
+        "heading": "Controls",
+        "body": "Desktop uses WASD or arrow keys, E or Space to interact, Shift to run and Esc for the menu. Touch devices use an on-screen joystick and action controls."
+      }
+    ],
+    "isHobbyProject": true
+  },
+  {
+    "slug": "auto-job-apply-using-ai",
+    "title": "AI Job Hunter — Automated Job Application Assistant",
+    "summary": "A local job-search assistant that finds vacancies, scores fit against a CV, creates tailored application documents and tracks applications.",
+    "description": "A Windows application designed to reduce repetitive job-search work while keeping applications grounded in the candidate profile. It can discover listings, score matches, generate CVs and cover letters, and apply by email or permitted employer forms.",
+    "category": "Hobby Projects",
+    "tags": [
+      "AI Automation",
+      "Job Search",
+      "Full Stack"
+    ],
+    "tech": [
+      "Python",
+      "FastAPI",
+      "React",
+      "Playwright",
+      "Claude API",
+      "Docker"
+    ],
+    "status": "In progress",
+    "year": "2026",
+    "role": "Builder",
+    "palette": [
+      "#3ddc84",
+      "#4d7cff"
+    ],
+    "links": {
+      "repo": "https://github.com/raflirasss/Auto-job-apply-using-ai"
+    },
+    "details": [
+      {
+        "heading": "Overview",
+        "body": "A personal job-hunting assistant for discovering, evaluating and managing job applications."
+      },
+      {
+        "heading": "Guardrails",
+        "body": [
+          "Uses only information in the CV and profile",
+          "Stops when it cannot answer a question safely",
+          "Refuses duplicate and already-applied jobs",
+          "Supports assisted review before submission"
+        ]
+      }
+    ],
+    "isHobbyProject": true,
+    "private": true
+  },
+  {
+    "slug": "human-activity-detection",
+    "title": "Human Activity Detection & Tracking",
+    "summary": "Capstone research project using YOLO to detect and track human activity in an administrative area.",
+    "description": "An Informatics Engineering capstone / research project that applies YOLO-based computer vision to detect and track human activity within an administrative area.",
+    "category": "Hobby Projects",
+    "tags": [
+      "Capstone",
+      "Computer Vision",
+      "Research"
+    ],
+    "tech": [
+      "YOLO",
+      "Computer Vision",
+      "Object Tracking"
+    ],
+    "status": "Research",
+    "palette": [
+      "#20c997",
+      "#1e3a8a"
+    ],
+    "details": [
+      {
+        "heading": "Overview",
+        "body": "A capstone / research project focused on detecting and tracking human activity in an administrative area using the YOLO object detection family."
+      },
+      {
+        "heading": "Scope",
+        "body": [
+          "Human detection with YOLO",
+          "Activity detection",
+          "Tracking within an administrative area"
+        ]
+      }
+    ],
+    "isHobbyProject": true,
+    "private": true
   }
 ]
