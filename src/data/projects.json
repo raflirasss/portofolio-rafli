@@ -419,5 +419,62 @@
       }
     ],
     "isHobbyProject": true
+  },
+  {
+    "slug": "latihan-morse",
+    "title": "Morse Code Trainer — Learn Morse by Tapping",
+    "summary": "A web app for learning Morse code: tap for a dit, hold for a dah, and watch each letter light up on a Morse tree.",
+    "description": "A playful Morse code trainer that works on phone and desktop. You key letters on the card, and the Morse tree shows where each signal takes you. It also has lessons, a daily challenge, secret message links, a translator and a keying speed test, and it keeps working offline.",
+    "category": "Hobby Projects",
+    "tags": [
+      "Web App",
+      "Learning Tool",
+      "PWA"
+    ],
+    "tech": [
+      "TypeScript",
+      "Vite",
+      "Web Audio API",
+      "Vitest",
+      "PWA"
+    ],
+    "status": "Live",
+    "year": "2026",
+    "role": "Developer",
+    "cover": {
+      "src": "/images/projects/latihan-morse/cover.webp",
+      "alt": "Screenshot of the Morse Code Trainer play screen, with the Morse letter tree and a large KEY button"
+    },
+    "palette": [
+      "#ffc83d",
+      "#2ec4b6"
+    ],
+    "links": {
+      "live": "https://latihan-morse.vercel.app/",
+      "repo": "https://github.com/raflirasss/latihan-morse"
+    },
+    "details": [
+      {
+        "heading": "Overview",
+        "body": "A Morse code toy you key on. Tap for a dit, hold for a dah, and the letter lights up on the tree printed on Morse keychain cards."
+      },
+      {
+        "heading": "Features",
+        "body": [
+          "Play screen with the Morse tree, plus numbers and punctuation",
+          "Lessons, a daily challenge and stats",
+          "Keying speed test with WPM and accuracy",
+          "Translator and WAV export",
+          "Secret message links",
+          "Works offline as an installable web app",
+          "English and Bahasa Indonesia"
+        ]
+      },
+      {
+        "heading": "Controls",
+        "body": "Mouse or touch by default: a short press is a dit, a long press is a dah, and right-click (or a two-finger tap on a phone) sends the letter. Keyboard keying with Space or Enter can be switched on in Settings."
+      }
+    ],
+    "isHobbyProject": true
   }
 ]
