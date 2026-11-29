@@ -365,7 +365,8 @@
         ]
       }
     ],
-    "isHobbyProject": true
+    "isHobbyProject": true,
+    "private": true
   },
   {
     "slug": "naya-birthday",
