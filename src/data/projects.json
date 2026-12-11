@@ -235,6 +235,88 @@
     ]
   },
   {
+    "slug": "kasir-by-rafli",
+    "title": "Kasir by Rafli — POS for Small Businesses",
+    "summary": "A point-of-sale and business management web app for Indonesian small businesses: cashier, stock, kitchen display and sales reports in one place.",
+    "description": "Kasir by Rafli is a multi-tenant POS I built for cafés, restaurants and shops. One account can run several businesses and branches, each with its own team, roles and permissions. The till keeps selling when the connection drops and syncs once it is back. The interface is in Indonesian.",
+    "category": "Hobby Projects",
+    "tags": [
+      "Web App",
+      "Point of Sale",
+      "Multi-tenant"
+    ],
+    "tech": [
+      "Laravel",
+      "React",
+      "Inertia.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL"
+    ],
+    "status": "In progress",
+    "year": "2026",
+    "role": "Developer",
+    "cover": {
+      "src": "/images/projects/kasir-by-rafli/dasbor.webp",
+      "alt": "Kasir by Rafli dashboard for a café, with branch, team and role counts and a recent activity list",
+      "position": "50% 0%"
+    },
+    "palette": [
+      "#ffe14d",
+      "#b7a8ff"
+    ],
+    "links": {
+      "live": "https://kasir.rafliras.site/"
+    },
+    "details": [
+      {
+        "heading": "Overview",
+        "body": "A POS for small businesses that covers the whole day: opening a shift, ringing up sales, sending orders to the kitchen, tracking stock and reading the report at closing."
+      },
+      {
+        "heading": "Features",
+        "body": [
+          "Cashier screen with barcode and SKU search, held carts, modifiers and discounts",
+          "Cash and card (EDC) payments, split payments, voids and refunds",
+          "Shifts with opening float and expected vs counted cash",
+          "Offline sales that sync when the connection is back, installable as a PWA",
+          "Stock with recipes, purchasing, stock opname and transfers between branches",
+          "Tables, queue numbers, a live kitchen display and ordering from a QR code on the table",
+          "Customers and loyalty points",
+          "Sales reports with net revenue and gross profit, exportable to CSV",
+          "Several businesses and branches per account, with roles and permissions"
+        ]
+      },
+      {
+        "heading": "Under the hood",
+        "body": "Laravel 13 with Inertia and React 19, on PostgreSQL. Each business only sees its own data, enforced both in the app and with PostgreSQL Row Level Security. Kitchen and bill screens update live through Laravel Reverb. QRIS payments are not built yet."
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/projects/kasir-by-rafli/kasir.webp",
+        "alt": "Cashier screen with product search and the cart panel",
+        "caption": "Cashier"
+      },
+      {
+        "src": "/images/projects/kasir-by-rafli/laporan.webp",
+        "alt": "Sales report with net revenue, cost of goods and gross profit cards",
+        "caption": "Sales report"
+      },
+      {
+        "src": "/images/projects/kasir-by-rafli/meja-dapur.webp",
+        "alt": "Tables and kitchen settings: kitchen display, queue numbers and QR table ordering",
+        "caption": "Tables & kitchen"
+      },
+      {
+        "src": "/images/projects/kasir-by-rafli/peran-izin.webp",
+        "alt": "Roles and permissions page with Owner, Admin, Cashier and Manager roles",
+        "caption": "Roles & permissions"
+      }
+    ],
+    "isHobbyProject": true
+  },
+  {
     "slug": "latihan-morse",
     "title": "Morse Code Trainer — Learn Morse by Tapping",
     "summary": "A web app for learning Morse code: tap for a dit, hold for a dah, and watch each letter light up on a Morse tree.",
