@@ -27,7 +27,7 @@ interface Pending {
 }
 
 const API = '/api/admin/projects';
-const PASSWORD_KEY = 'dashboard-password';
+const LOGIN_API = '/api/admin/login';
 /** In `npm run dev` Vite reloads the page when projects.json changes, so the result message survives via this key. */
 const PENDING_KEY = 'dashboard-pending';
 const MAX_PAYLOAD = 4_000_000; // Vercel functions accept ~4.5 MB per request
@@ -82,7 +82,8 @@ export function initDashboard() {
   const field = <T extends HTMLElement = HTMLInputElement>(name: string) =>
     form.elements.namedItem(name) as unknown as T;
 
-  let password = storage(PASSWORD_KEY) ?? '';
+  /** True once the server confirms a valid session cookie. The password is never stored. */
+  let authed = false;
   let projects: Project[] = [];
   let mode: 'local' | 'github' = 'local';
   let editing: string | null = null;
@@ -113,13 +114,14 @@ export function initDashboard() {
   async function request<T>(method: string, query = '', body?: unknown, endpoint = API): Promise<T> {
     const response = await fetch(endpoint + query, {
       method,
-      headers: { Authorization: `Bearer ${password}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { 'X-Dashboard': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin',
     });
     const result = (await response.json().catch(() => ({}))) as T & { error?: string };
     if (response.status === 401) {
-      logout();
-      throw new Error(result.error ?? 'Password salah.');
+      signedOut(result.error ?? 'Sesi berakhir. Silakan masuk lagi.');
+      throw new Error(result.error ?? 'Sesi berakhir. Silakan masuk lagi.');
     }
     if (response.status === 413) throw new Error('Data terlalu besar. Kurangi jumlah atau ukuran gambar.');
     if (!response.ok) throw new Error(result.error ?? `Gagal (${response.status}).`);
@@ -179,7 +181,7 @@ export function initDashboard() {
   );
 
   function route() {
-    if (!password) return show('login');
+    if (!authed) return show('login');
     const hash = decodeURIComponent(location.hash.slice(1));
     if (certs.route(hash)) return;
     if (hash === 'certificates' || hash === 'cv') {
@@ -253,31 +255,68 @@ export function initDashboard() {
 
   /* ── Login / logout / theme ────────────────────────────────────── */
 
-  $<HTMLFormElement>('#login-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const error = $('#login-error');
-    error.hidden = true;
-    password = $<HTMLInputElement>('#password').value;
+  const loginForm = $<HTMLFormElement>('#login-form');
+  const loginError = $('#login-error');
+  const loginButton = $<HTMLButtonElement>('#login-submit');
+
+  /** Asks the server whether the session cookie is still valid. */
+  async function prepareLogin() {
     try {
+      return (await (await fetch(LOGIN_API, { credentials: 'same-origin' })).json()) as { authenticated: boolean };
+    } catch {
+      return { authenticated: false };
+    }
+  }
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    loginError.hidden = true;
+    const passwordInput = $<HTMLInputElement>('#password');
+    loginButton.disabled = true;
+    loginButton.textContent = 'Memeriksa…';
+    try {
+      const response = await fetch(LOGIN_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Dashboard': '1' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ password: passwordInput.value }),
+      });
+      const result = (await response.json().catch(() => ({}))) as { error?: string; weakPassword?: boolean };
+      if (!response.ok) throw new Error(result.error ?? `Gagal (${response.status}).`);
+      passwordInput.value = '';
+      authed = true;
       await load();
-      storage(PASSWORD_KEY, password);
       route();
+      if (result.weakPassword) {
+        toast('error', 'Password admin terlalu pendek (kurang dari 12 karakter) dan mudah ditebak. Ganti ADMIN_PASSWORD di Vercel dengan password yang lebih panjang.');
+      }
     } catch (problem) {
-      password = '';
-      error.textContent = (problem as Error).message;
-      error.hidden = false;
+      authed = false;
+      loginError.textContent = (problem as Error).message;
+      loginError.hidden = false;
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = 'Masuk';
     }
   });
 
-  function logout() {
-    password = '';
+  /** The server rejected the session (expired or signed out elsewhere). */
+  function signedOut(message?: string) {
+    authed = false;
     savedSnapshot = '';
-    storage(PASSWORD_KEY, null);
     show('login');
+    void prepareLogin();
+    if (message) {
+      loginError.textContent = message;
+      loginError.hidden = false;
+    }
   }
-  $('#logout').addEventListener('click', () => {
+
+  $('#logout').addEventListener('click', async () => {
     if (isDirty() && !confirm('Ada perubahan yang belum disimpan. Tetap keluar?')) return;
-    logout();
+    await fetch(LOGIN_API, { method: 'DELETE', headers: { 'X-Dashboard': '1' }, credentials: 'same-origin' }).catch(() => undefined);
+    signedOut();
+    loginError.hidden = true;
   });
 
   $('#theme-toggle').addEventListener('click', () => {
@@ -983,9 +1022,16 @@ export function initDashboard() {
   /* ── Start ─────────────────────────────────────────────────────── */
 
   resetForm();
-  if (!password) return show('login');
-  load()
-    .then(() => {
+  try {
+    sessionStorage.removeItem('dashboard-password'); // left over from the old password-in-browser login
+  } catch {
+    /* storage unavailable */
+  }
+  prepareLogin()
+    .then(async (status) => {
+      if (!status.authenticated) return show('login');
+      authed = true;
+      await load();
       const pending = readPending();
       storage(PENDING_KEY, null);
       const fresh = pending && Date.now() - pending.at < 30_000;
@@ -1002,5 +1048,5 @@ export function initDashboard() {
       if (certLanded) certs.showResult(certLanded);
       if (orderTab) toast('success', `Urutan ${orderTab === 'projects' ? 'proyek' : 'sertifikat'} disimpan.`);
     })
-    .catch(() => logout());
+    .catch(() => signedOut());
 }

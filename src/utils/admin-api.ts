@@ -1,36 +1,41 @@
 /**
- * Shared pieces for the /api/admin/* endpoints: password check, JSON
- * responses and error mapping. Every request needs
- * `Authorization: Bearer <ADMIN_PASSWORD>`.
+ * Shared pieces for the /api/admin/* endpoints: session check, JSON
+ * responses and error mapping. Requests need the session cookie set by
+ * POST /api/admin/login (see utils/admin-auth.ts), must come from this site
+ * and carry the `X-Dashboard: 1` header the dashboard adds.
  */
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { getSecret } from 'astro:env/server';
+import { readCookie, sameOrigin, SESSION_COOKIE, verifySession } from './admin-auth';
 import { ValidationError } from './admin-project';
 import { StoreError } from './admin-store';
 
-export const json = (body: unknown, status = 200) =>
+export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+      ...headers,
+    },
   });
 
-const digest = (value: string) => createHash('sha256').update(value).digest();
-
-async function authorize(request: Request): Promise<Response | undefined> {
-  const password = getSecret('ADMIN_PASSWORD');
-  if (!password) return json({ error: 'ADMIN_PASSWORD belum diatur di server.' }, 503);
-  const header = request.headers.get('authorization') ?? '';
-  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!timingSafeEqual(digest(given), digest(password))) {
-    await new Promise((resolve) => setTimeout(resolve, 600)); // slow down guessing
-    return json({ error: 'Password salah.' }, 401);
+function authorize(request: Request): Response | undefined {
+  if (!getSecret('ADMIN_PASSWORD')) return json({ error: 'ADMIN_PASSWORD belum diatur di server.' }, 503);
+  const url = new URL(request.url);
+  // Cross-site requests can't add custom headers without a CORS preflight we never allow.
+  if (!sameOrigin(request, url) || request.headers.get('x-dashboard') !== '1') {
+    return json({ error: 'Permintaan ditolak.' }, 403);
+  }
+  if (!verifySession(readCookie(request, SESSION_COOKIE))) {
+    return json({ error: 'Sesi berakhir. Silakan masuk lagi.' }, 401);
   }
   return undefined;
 }
 
-/** Checks the password, runs the handler and turns known errors into JSON responses. */
+/** Checks the session, runs the handler and turns known errors into JSON responses. */
 export async function handle(request: Request, run: () => Promise<Response>) {
-  const denied = await authorize(request);
+  const denied = authorize(request);
   if (denied) return denied;
   try {
     return await run();

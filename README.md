@@ -155,6 +155,17 @@ and stored in `public/images/projects/<slug>/`.
 
 The order in `projects.json` is the order on the site; new projects are added at the end.
 
+**Dashboard security**
+
+- Login sets a signed, HttpOnly session cookie (12 hours); the password is never stored in the browser.
+- 5 wrong logins from one IP lock it out for 15 minutes, and each wrong try is slowed down.
+  Add `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (free Upstash Redis) to share the
+  lockout across all Vercel instances; without them it is kept per instance.
+- Requests from other sites are refused.
+- Use an `ADMIN_PASSWORD` of 12+ characters; the dashboard warns when it is shorter.
+  Changing it signs every session out.
+
+
 ### 3. Add or edit a certificate — `/dashboard` → Sertifikat
 
 Certificates live in `src/data/certificates.json` and are managed from the **Sertifikat**

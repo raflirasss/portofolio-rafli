@@ -19,6 +19,11 @@ export default defineConfig({
     schema: {
       // Password for /dashboard. Required — without it the admin API refuses every request.
       ADMIN_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Optional extra key mixed into session signatures; change it to sign everyone out.
+      ADMIN_SESSION_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Optional: Upstash Redis REST credentials so the login lockout is shared by all server instances.
+      UPSTASH_REDIS_REST_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      UPSTASH_REDIS_REST_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       // "local" writes files on disk (npm run dev); "github" commits to the repo (production).
       // Default: local in dev, github in production.
       ADMIN_STORAGE: envField.enum({ context: 'server', access: 'secret', values: ['local', 'github'], optional: true }),

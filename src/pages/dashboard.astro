@@ -95,10 +95,11 @@ const imageTypes = 'image/png,image/jpeg,image/webp,image/gif';
         <form id="login-form" class="db-panel flex flex-col gap-4">
           <label>
             <span class="db-label">Password admin</span>
-            <input id="password" type="password" class="db-input" autocomplete="current-password" required />
+            <input id="password" type="password" class="db-input" autocomplete="current-password" maxlength="500" required />
           </label>
           <p id="login-error" class="db-alert db-alert-error" hidden></p>
-          <button type="submit" class="db-btn pop-yellow">Masuk</button>
+          <button type="submit" class="db-btn pop-yellow" id="login-submit">Masuk</button>
+          <p class="db-hint mt-0">Demi keamanan, 5 kali salah memblokir perangkatmu selama 15 menit.</p>
         </form>
       </section>
 
